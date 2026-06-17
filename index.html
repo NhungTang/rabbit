@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bé Thỏ v2.0 — Học chữ vui vẻ</title>
+<style>
+  /* ===== TOKENS ===== */
+  :root {
+    --soc-orange: #E91E8C;
+    --soc-orange-light: #F48FCA;
+    --soc-orange-pale: #FFF0F8;
+    --soc-green: #4CAF50;
+    --soc-green-light: #A8D5A2;
+    --soc-sky: #5BB8F5;
+    --soc-purple: #9B6ED4;
+    --soc-yellow: #FFD43B;
+    --soc-red: #E74C3C;
+    --bg-main: #FFF9F2;
+    --bg-card: #FFFFFF;
+    --text-dark: #2C1A0E;
+    --text-mid: #7A5C3A;
+    --text-light: #B89070;
+    --shadow: 0 4px 16px rgba(233,30,140,0.10);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', 'Arial Rounded MT Bold', sans-serif;
+    background: var(--bg-main);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    background: linear-gradient(135deg, #E91E8C 0%, #AD1457 100%);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(233,30,140,0.25);
+  }
+  .topbar h1 {
+    color: white; font-size: 1.2rem; font-weight: 800;
+    letter-spacing: -0.3px; flex: 1;
+  }
+  .currency-badge {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 5px 12px;
+    color: white; font-size: 0.85rem; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 2px solid #FFD6EC;
+    display: flex; z-index: 99;
+    box-shadow: 0 -4px 20px rgba(233,30,140,0.08);
+  }
+  .nav-btn {
+    flex: 1; padding: 10px 4px 12px;
+    border: none; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 0.65rem; font-weight: 600; color: var(--text-light);
+    transition: all 0.2s;
+  }
+  .nav-btn.active { color: var(--soc-orange); }
+  .nav-btn .icon { font-size: 1.5rem; }
+  .nav-btn.active .icon { transform: scale(1.15); }
+
+  /* ===== HOME SCREEN ===== */
+  #home .content { flex: 1; padding: 16px 16px 90px; overflow-y: auto; }
+
+  /* Pet Card */
+  .pet-card {
+    background: linear-gradient(135deg, #F0FFF4 0%, #E8F5E9 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 16px;
+    border: 2px solid #A5D6A7;
+    position: relative; overflow: hidden;
+  }
+  .pet-avatar {
+    font-size: 4.5rem; line-height: 1;
+    cursor: pointer; transition: transform 0.3s;
+    filter: drop-shadow(0 4px 8px rgba(233,30,140,0.25));
+  }
+  .pet-avatar:hover { transform: scale(1.08) rotate(-3deg); }
+  .pet-avatar.happy { animation: bounce 0.5s ease; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    40% { transform: translateY(-12px) scale(1.1); }
+    70% { transform: translateY(-5px); }
+  }
+  #bunnyEatWrap { animation: none; }
+  #bunnyEatWrap.chomping { animation: chomp 0.3s ease 2; }
+  @keyframes chomp {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.25) rotate(-5deg); }
+  }
+  .feed-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .pet-info { flex: 1; }
+  .pet-name { font-size: 1.1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 2px; }
+  .pet-mood { font-size: 0.78rem; color: var(--text-mid); margin-bottom: 10px; }
+
+  .stat-bar-wrap { margin-bottom: 7px; }
+  .stat-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-mid); margin-bottom: 3px; font-weight: 600; }
+  .stat-bar { height: 10px; background: #F0E0D0; border-radius: 8px; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 8px; transition: width 0.6s ease; }
+  .fill-food { background: linear-gradient(90deg, #FF9A3C, #FF6B00); }
+  .fill-happy { background: linear-gradient(90deg, #FFD43B, #FFAB00); }
+  .fill-clean { background: linear-gradient(90deg, #5BB8F5, #2196F3); }
+
+  .pet-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .pet-action-btn {
+    flex: 1; padding: 8px 0; border: none;
+    background: var(--soc-orange); color: white;
+    border-radius: 12px; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .pet-action-btn:hover { transform: scale(1.03); }
+  .pet-action-btn.secondary { background: white; color: var(--soc-orange); border: 2px solid var(--soc-orange); }
+
+  /* Streak Banner */
+  .streak-banner {
+    background: linear-gradient(135deg, #FFD43B, #FFA500);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .streak-banner .streak-num {
+    font-size: 2rem; font-weight: 900; color: white; line-height: 1;
+  }
+  .streak-banner .streak-text { color: #6B3A00; font-size: 0.8rem; font-weight: 600; }
+  .streak-days { display: flex; gap: 4px; margin-top: 4px; }
+  .day-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+  }
+  .day-dot.done { background: white; }
+
+  /* Quick Actions */
+  .section-title { font-size: 0.9rem; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+  .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .quick-card {
+    background: white; border-radius: var(--radius-sm);
+    padding: 14px; cursor: pointer;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .quick-card:hover { border-color: var(--soc-orange); transform: translateY(-2px); }
+  .quick-card .qc-icon { font-size: 2rem; margin-bottom: 6px; }
+  .quick-card .qc-label { font-size: 0.75rem; font-weight: 700; color: var(--text-dark); }
+  .quick-card .qc-sub { font-size: 0.65rem; color: var(--text-light); margin-top: 2px; }
+
+  /* ===== LEARN SCREEN ===== */
+  #learn .content { flex: 1; padding: 16px 16px 90px; overflow-y: auto; }
+
+  .chan-card {
+    background: white; border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .chan-card.unlocked { cursor: pointer; }
+  .chan-card.unlocked:hover { border-color: var(--soc-orange); }
+  .chan-card.locked { opacity: 0.6; }
+  .chan-header {
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chan-icon { font-size: 2rem; }
+  .chan-title { font-weight: 800; font-size: 0.95rem; flex: 1; }
+  .chan-sub { font-size: 0.72rem; color: var(--text-mid); margin-top: 1px; }
+  .progress-pill {
+    background: var(--soc-orange-pale);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 0.72rem; font-weight: 700; color: var(--soc-orange);
+  }
+  .chan-progress-bar { height: 6px; background: #F0E0D0; }
+  .chan-progress-fill { height: 100%; background: var(--soc-orange); transition: width 0.6s; }
+
+  .games-grid {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 14px 14px;
+    gap: 8px;
+  }
+  .game-dot {
+    width: 42px; height: 42px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .game-dot.done { background: var(--soc-orange); }
+  .game-dot.current { background: var(--soc-orange-pale); border-color: var(--soc-orange); animation: pulse 2s infinite; }
+  .game-dot.locked { background: #F0E0D0; cursor: not-allowed; }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(233,30,140,0.35); }
+    50% { box-shadow: 0 0 0 8px rgba(240,125,42,0); }
+  }
+
+  /* ===== SHOP SCREEN ===== */
+  #shop .content { flex: 1; padding: 16px 16px 90px; overflow-y: auto; }
+
+  .shop-tabs {
+    display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shop-tab {
+    padding: 8px 16px; border-radius: 20px; border: none;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    background: white; color: var(--text-mid);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .shop-tab.active { background: var(--soc-orange); color: white; }
+
+  .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .shop-item {
+    background: white; border-radius: var(--radius-sm);
+    padding: 14px; text-align: center;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    cursor: pointer; transition: all 0.2s;
+    position: relative;
+  }
+  .shop-item:hover { border-color: var(--soc-orange); transform: translateY(-2px); }
+  .shop-item.owned { border-color: var(--soc-green); background: #F0FAF0; }
+  .shop-item.wishlist .wish-icon { color: red; }
+  .item-emoji { font-size: 2.5rem; margin-bottom: 6px; display: block; }
+  .item-name { font-size: 0.78rem; font-weight: 700; color: var(--text-dark); }
+  .item-effect { font-size: 0.65rem; color: var(--text-mid); margin-top: 2px; margin-bottom: 8px; }
+  .item-price {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--soc-orange-pale);
+    border-radius: 20px; padding: 4px 10px;
+    font-size: 0.75rem; font-weight: 700; color: var(--soc-orange);
+  }
+  .item-price.acorn { background: #FFF4E0; color: #A05A00; }
+  .deal-badge {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--soc-red); color: white;
+    border-radius: 10px; padding: 2px 8px;
+    font-size: 0.65rem; font-weight: 800;
+  }
+  .wish-btn {
+    position: absolute; top: 8px; left: 8px;
+    background: none; border: none; cursor: pointer;
+    font-size: 1rem; line-height: 1;
+  }
+  .owned-badge {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--soc-green); color: white;
+    border-radius: 10px; padding: 2px 8px;
+    font-size: 0.65rem; font-weight: 800;
+  }
+
+  /* ===== COLLECTION SCREEN ===== */
+  #collection .content { flex: 1; padding: 16px 16px 90px; overflow-y: auto; }
+
+  .theme-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+  .theme-tab {
+    padding: 8px 14px; border-radius: 20px; border: 2px solid #F0E0D0;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    background: white; color: var(--text-mid);
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .theme-tab.active { background: var(--soc-purple); color: white; border-color: var(--soc-purple); }
+
+  .collection-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .coll-item {
+    background: white; border-radius: var(--radius-sm);
+    aspect-ratio: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+    box-shadow: var(--shadow); position: relative;
+    transition: all 0.2s;
+  }
+  .coll-item.locked { background: #F5F5F5; filter: grayscale(1) opacity(0.5); }
+  .coll-item .coll-emoji { font-size: 2rem; }
+  .coll-item .coll-name { font-size: 0.6rem; font-weight: 700; color: var(--text-mid); text-align: center; }
+  .rarity-dot {
+    position: absolute; bottom: 4px; right: 4px;
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .rarity-common { background: #999; }
+  .rarity-rare { background: var(--soc-sky); }
+  .rarity-epic { background: var(--soc-purple); }
+  .rarity-legendary { background: var(--soc-yellow); box-shadow: 0 0 6px var(--soc-yellow); }
+  .collection-progress {
+    background: white; border-radius: var(--radius-sm);
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .cp-text { flex: 1; }
+  .cp-count { font-size: 1.5rem; font-weight: 900; color: var(--soc-purple); }
+  .cp-label { font-size: 0.72rem; color: var(--text-mid); }
+  .cp-bar { height: 8px; background: #F0E0D0; border-radius: 8px; margin-top: 6px; overflow: hidden; }
+  .cp-fill { height: 100%; background: var(--soc-purple); border-radius: 8px; transition: width 0.6s; }
+
+  /* ===== MINI-GAME MODAL ===== */
+  .game-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .game-modal.open { display: flex; }
+  .game-box {
+    background: white; border-radius: var(--radius);
+    width: 100%; max-width: 400px;
+    padding: 20px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  .game-title {
+    font-size: 1.1rem; font-weight: 800; color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .game-desc { font-size: 0.78rem; color: var(--text-mid); margin-bottom: 16px; }
+
+  /* Memory Game */
+  .memory-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 16px;
+  }
+  .mem-card {
+    aspect-ratio: 1; border-radius: 10px; background: var(--soc-orange);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; cursor: pointer;
+    transition: all 0.3s; border: 3px solid transparent;
+    box-shadow: 0 3px 8px rgba(233,30,140,0.25);
+  }
+  .mem-card .back { display: none; }
+  .mem-card.flipped { background: white; border-color: var(--soc-orange); }
+  .mem-card.matched { background: #E8F5E9; border-color: var(--soc-green); cursor: default; }
+  .mem-card:not(.flipped):not(.matched):hover { transform: scale(1.05); }
+
+  /* Letter Tracing */
+  /* ===== TRACE GAME (Canvas-based) ===== */
+  .trace-wrapper {
+    background: #FFFDF8;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--soc-orange-light);
+    padding: 10px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .trace-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #traceGuideCanvas, #traceDrawCanvas {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    border-radius: 10px;
+  }
+  #traceGuideCanvas { z-index: 1; }
+  #traceDrawCanvas  { z-index: 2; }
+
+  .trace-info-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .trace-letter-badge {
+    font-size: 2rem; font-weight: 900; color: var(--soc-orange);
+    font-family: 'Georgia', serif;
+    line-height: 1;
+  }
+  .trace-word-hint {
+    font-size: 0.8rem; color: var(--text-mid); font-weight: 600;
+  }
+  .trace-accuracy-bar-wrap { flex: 1; margin: 0 10px; }
+  .trace-accuracy-bar {
+    height: 8px; background: #F0E0D0; border-radius: 8px; overflow: hidden;
+  }
+  .trace-accuracy-fill {
+    height: 100%; background: var(--soc-green); border-radius: 8px;
+    transition: width 0.3s; width: 0%;
+  }
+  .trace-accuracy-label {
+    font-size: 0.65rem; color: var(--text-mid); text-align: right; margin-top: 2px;
+  }
+
+  .trace-stroke-dots {
+    display: flex; gap: 5px; justify-content: center; margin: 8px 0 4px;
+  }
+  .tsd { width: 12px; height: 12px; border-radius: 50%; background: #F0E0D0; font-size: 0; transition: all 0.3s; }
+  .tsd.done   { background: var(--soc-green); }
+  .tsd.active { background: var(--soc-orange); transform: scale(1.3); }
+  .tsd.error  { background: var(--soc-red); }
+
+  .trace-hint-text {
+    text-align: center; font-size: 0.78rem; color: var(--text-mid);
+    min-height: 1.2em; font-weight: 600;
+  }
+  .trace-hint-text.wrong { color: var(--soc-red); animation: shake 0.3s ease; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+  }
+
+  .stroke-arrow {
+    position: absolute; pointer-events: none; z-index: 3;
+    font-size: 1.4rem;
+    animation: arrow-pulse 1s ease-in-out infinite;
+  }
+  @keyframes arrow-pulse {
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:0.5;transform:scale(0.8)}
+  }
+
+  .trace-progress { display: flex; gap: 4px; justify-content: center; margin-top: 10px; }
+  .trace-dot { width: 10px; height: 10px; border-radius: 50%; background: #F0E0D0; }
+  .trace-dot.done { background: var(--soc-orange); }
+
+  .balloon-game { position: relative; height: 200px; background: linear-gradient(to top, #E3F2FD, #BBDEFB); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 16px; }
+  .balloon { position: absolute; font-size: 2rem; cursor: pointer; transition: top 2s linear; animation: float-up 3s linear forwards; }
+  @keyframes float-up { from { bottom: -60px; } to { bottom: 110%; } }
+  .balloon { animation-duration: 5s !important; }
+
+  /* Stars */
+  .star-result {
+    display: flex; justify-content: center; gap: 8px;
+    font-size: 2rem; margin: 12px 0;
+  }
+
+  /* Game buttons */
+  .game-btn {
+    width: 100%; padding: 14px; border: none;
+    background: var(--soc-orange); color: white;
+    border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 800;
+    cursor: pointer; transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .game-btn:hover { transform: scale(1.02); background: #E06018; }
+  .game-btn.secondary { background: white; color: var(--soc-orange); border: 2px solid var(--soc-orange); }
+  .game-close {
+    position: absolute; top: 10px; right: 10px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--soc-red); color: white; border: none;
+    font-size: 1rem; cursor: pointer; line-height: 32px;
+    z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--text-dark); color: white;
+    padding: 10px 20px; border-radius: 20px;
+    font-size: 0.85rem; font-weight: 600;
+    z-index: 300; opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed; pointer-events: none; z-index: 400;
+    width: 8px; height: 8px; border-radius: 2px;
+    animation: confetti-fall 1.2s ease-in forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Onboarding */
+  #onboard {
+    background: linear-gradient(135deg, #E91E8C 0%, #AD1457 100%);
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .onboard-box {
+    background: white; border-radius: var(--radius);
+    padding: 28px 24px; text-align: center;
+    max-width: 380px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .onboard-emoji { font-size: 5rem; margin-bottom: 12px; }
+  .onboard-title { font-size: 1.6rem; font-weight: 900; color: var(--text-dark); margin-bottom: 6px; }
+  .onboard-sub { font-size: 0.85rem; color: var(--text-mid); margin-bottom: 24px; }
+
+  .theme-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 20px; }
+  .theme-option {
+    padding: 12px 8px; border-radius: var(--radius-sm);
+    border: 2px solid #F0E0D0;
+    cursor: pointer; text-align: center;
+    transition: all 0.2s;
+  }
+  .theme-option.selected { border-color: var(--soc-orange); background: var(--soc-orange-pale); }
+  .theme-option .theme-emoji { font-size: 1.8rem; }
+  .theme-option .theme-label { font-size: 0.72rem; font-weight: 700; margin-top: 4px; color: var(--text-dark); }
+
+  .name-input {
+    width: 100%; padding: 12px 16px; border: 2px solid #F0E0D0;
+    border-radius: var(--radius-sm); font-size: 0.95rem;
+    margin-bottom: 16px; outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .name-input:focus { border-color: var(--soc-orange); }
+
+  .onboard-step { font-size: 0.72rem; color: var(--text-light); margin-bottom: 16px; }
+  .step-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #F0E0D0; }
+  .step-dot.active { background: var(--soc-orange); }
+
+  /* Food modal */
+  .feed-item {
+    padding: 12px 6px; background: var(--soc-orange-pale); border-radius: var(--radius-sm);
+    text-align: center; cursor: pointer; border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .feed-item:hover { border-color: var(--soc-orange); }
+  .feed-emoji { font-size: 1.8rem; }
+  .feed-name { font-size: 0.65rem; font-weight: 700; color: var(--text-dark); margin-top: 2px; }
+  .feed-effect { font-size: 0.6rem; color: var(--soc-green); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--soc-orange-light); border-radius: 4px; }
+
+  .stars-earned { text-align: center; font-size: 2.2rem; letter-spacing: 4px; }
+  .reward-text { text-align: center; font-weight: 700; color: var(--soc-orange); margin: 8px 0; }
+
+  /* ===== MATCH GAME ===== */
+  .match-arena {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    margin: 12px 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 2;
+  }
+  #matchLeft  { width: 44%; }
+  #matchRight { width: 40%; }
+  .match-node {
+    border-radius: 14px;
+    border: 2.5px solid #F0D8E8;
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s, transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    box-shadow: 0 2px 8px rgba(233,30,140,0.08);
+    overflow: hidden;
+  }
+  /* Left col: image nodes */
+  #matchLeft .match-node {
+    padding: 0;
+    aspect-ratio: 1;
+  }
+  /* Right col: word nodes */
+  #matchRight .match-node {
+    padding: 10px 6px;
+    min-height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1.3;
+  }
+  .node-svg-wrap {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px;
+    transition: transform 0.2s;
+  }
+  .node-svg-wrap svg {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .match-node:hover .node-svg-wrap { transform: scale(1.06); }
+  .match-node.selected .node-svg-wrap { transform: scale(1.06); }
+  .match-img-overlay {
+    position: absolute; inset: 0;
+    border-radius: 11px;
+    pointer-events: none;
+    transition: background 0.2s;
+  }
+  .match-node.selected .match-img-overlay { background: rgba(233,30,140,0.12); }
+  .match-node.correct  .match-img-overlay { background: rgba(76,175,80,0.15); }
+  .match-node.wrong    .match-img-overlay { background: rgba(231,76,60,0.15); }
+  .match-node.selected {
+    border-color: #E91E8C;
+    background: #FFF0F8;
+    transform: scale(1.04);
+  }
+  .match-node.correct {
+    border-color: #4CAF50;
+    background: #F0FFF4;
+    cursor: default;
+  }
+  .match-node.wrong {
+    border-color: #E74C3C;
+    background: #FFF5F5;
+    animation: node-shake 0.35s ease;
+  }
+  @keyframes node-shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}
+  }
+  .match-node.correct::after {
+    content: '✓';
+    position: absolute;
+    top: -7px; right: -7px;
+    width: 18px; height: 18px;
+    background: #4CAF50; color: white;
+    border-radius: 50%; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 18px;
+  }
+  .match-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+  .match-line-correct { stroke: #4CAF50; stroke-width: 2.5; fill: none; stroke-linecap: round; }
+  .match-line-drag    { stroke: #E91E8C; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-dasharray: 6 4; }
+  .match-score-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; font-weight: 700; color: var(--text-mid);
+    margin-bottom: 8px;
+  }
+  .match-lives { font-size: 1rem; letter-spacing: 2px; }
+  .match-topic-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 20px; border: none;
+    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    margin: 3px; transition: all 0.2s;
+    background: white; color: var(--text-mid);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .match-topic-btn.active { background: #E91E8C; color: white; }
+</style>
+</head>
+<body>
+
+<!-- ===== ONBOARDING ===== -->
+<div id="onboard" class="screen active">
+  <div class="onboard-box">
+    <div class="onboard-emoji">🐰</div>
+    <div class="step-dots">
+      <div class="step-dot active" id="sd1"></div>
+      <div class="step-dot" id="sd2"></div>
+      <div class="step-dot" id="sd3"></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div id="step1">
+      <div class="onboard-title">Chào mừng đến<br>Bé Thỏ!</div>
+      <div class="onboard-sub">Học chữ tiếng Việt vui vẻ cùng bạn Thỏ dễ thương 🥕</div>
+      <button class="game-btn" onclick="nextStep(2)">Bắt đầu thôi! 🚀</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="step2" style="display:none">
+      <div class="onboard-title">Bé tên là gì? 😊</div>
+      <div class="onboard-sub">Bé Thỏ muốn biết tên bạn nhỏ!</div>
+      <input class="name-input" id="kidName" placeholder="Nhập tên bé..." maxlength="20">
+      <button class="game-btn" onclick="nextStep(3)">Tiếp theo →</button>
+    </div>
+
+    <!-- Step 3 -->
+    <div id="step3" style="display:none">
+      <div class="onboard-title">Chọn bộ sưu tập 🎁</div>
+      <div class="onboard-sub">Bé thích chủ đề nào nhất?</div>
+      <div class="theme-picker">
+        <div class="theme-option selected" onclick="selectTheme('forest',this)">
+          <div class="theme-emoji">🌿</div>
+          <div class="theme-label">Rừng cây</div>
+        </div>
+        <div class="theme-option" onclick="selectTheme('flower',this)">
+          <div class="theme-emoji">🌸</div>
+          <div class="theme-label">Hoa lá</div>
+        </div>
+        <div class="theme-option" onclick="selectTheme('space',this)">
+          <div class="theme-emoji">⭐</div>
+          <div class="theme-label">Vũ trụ</div>
+        </div>
+        <div class="theme-option" onclick="selectTheme('insect',this)">
+          <div class="theme-emoji">🦋</div>
+          <div class="theme-label">Côn trùng</div>
+        </div>
+      </div>
+      <button class="game-btn" onclick="startApp()">Vào chơi! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div id="home" class="screen">
+  <div class="topbar">
+    <h1>🐰 Bé Thỏ</h1>
+    <div class="currency-badge">⭐ <span id="starsDisplay">85</span></div>
+    <div class="currency-badge">🥕 <span id="acornDisplay">12</span></div>
+  </div>
+  <div class="content">
+    <!-- Pet Card -->
+    <div class="pet-card">
+      <div class="pet-avatar" id="petAvatar" onclick="petTap()">🐰</div>
+      <div class="pet-info">
+        <div class="pet-name" id="petNameDisplay">Bé Thỏ</div>
+        <div class="pet-mood" id="petMoodText">😊 Đang vui vẻ và khỏe mạnh!</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-label"><span>🍎 No bụng</span><span id="foodVal">75%</span></div>
+          <div class="stat-bar"><div class="stat-fill fill-food" id="foodBar" style="width:75%"></div></div>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-label"><span>😄 Vui vẻ</span><span id="happyVal">88%</span></div>
+          <div class="stat-bar"><div class="stat-fill fill-happy" id="happyBar" style="width:88%"></div></div>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-label"><span>🛁 Sạch sẽ</span><span id="cleanVal">60%</span></div>
+          <div class="stat-bar"><div class="stat-fill fill-clean" id="cleanBar" style="width:60%"></div></div>
+        </div>
+        <div class="pet-actions">
+          <button class="pet-action-btn" onclick="openFeedModal()">🍎 Cho ăn</button>
+          <button class="pet-action-btn secondary" onclick="bathPet()">🛁 Tắm</button>
+          <button class="pet-action-btn secondary" onclick="playPet()">🎮 Chơi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streak -->
+    <div class="streak-banner">
+      <div>
+        <div class="streak-num">🔥 7</div>
+      </div>
+      <div>
+        <div class="streak-text" style="font-size:0.9rem;font-weight:800;color:#4A2000">7 ngày liên tiếp!</div>
+        <div class="streak-text">Tuyệt vời! Tiếp tục nhé 💪</div>
+        <div class="streak-days">
+          <div class="day-dot done">T2</div>
+          <div class="day-dot done">T3</div>
+          <div class="day-dot done">T4</div>
+          <div class="day-dot done">T5</div>
+          <div class="day-dot done">T6</div>
+          <div class="day-dot done">T7</div>
+          <div class="day-dot done">CN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-title">📚 Tiếp tục học</div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="openGame('memory')">
+        <div class="qc-icon">🃏</div>
+        <div class="qc-label">Tìm cặp giống nhau</div>
+        <div class="qc-sub">Chặng 1 · Game 3</div>
+      </div>
+      <div class="quick-card" onclick="openGame('trace')">
+        <div class="qc-icon">✏️</div>
+        <div class="qc-label">Tô chữ phép thuật</div>
+        <div class="qc-sub">Chặng 2 · Game 3</div>
+      </div>
+      <div class="quick-card" onclick="openGame('balloon')">
+        <div class="qc-icon">🎈</div>
+        <div class="qc-label">Bóng vần</div>
+        <div class="qc-sub">Chặng 1 · Game 4</div>
+      </div>
+      <div class="quick-card" onclick="openGame('match')">
+        <div class="qc-icon">🔗</div>
+        <div class="qc-label">Nối hình và từ</div>
+        <div class="qc-sub">Ghép đôi · Game mới</div>
+      </div>
+      <div class="quick-card" onclick="goToScreen('learn')">
+        <div class="qc-icon">🗺️</div>
+        <div class="qc-label">Xem tất cả</div>
+        <div class="qc-sub">24 mini-games</div>
+      </div>
+    </div>
+
+    <!-- Collection preview -->
+    <div class="section-title">✨ Bộ sưu tập gần đây</div>
+    <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none">
+      <div style="min-width:70px;background:white;border-radius:12px;padding:10px;text-align:center;box-shadow:var(--shadow)">
+        <div style="font-size:1.8rem">🥕</div>
+        <div style="font-size:0.6rem;color:var(--text-mid);margin-top:2px;font-weight:700">Cà rốt</div>
+      </div>
+      <div style="min-width:70px;background:white;border-radius:12px;padding:10px;text-align:center;box-shadow:var(--shadow)">
+        <div style="font-size:1.8rem">🍂</div>
+        <div style="font-size:0.6rem;color:var(--text-mid);margin-top:2px;font-weight:700">Lá khô</div>
+      </div>
+      <div style="min-width:70px;background:white;border-radius:12px;padding:10px;text-align:center;box-shadow:var(--shadow)">
+        <div style="font-size:1.8rem">🦔</div>
+        <div style="font-size:0.6rem;color:var(--text-mid);margin-top:2px;font-weight:700">Bạn nhím</div>
+      </div>
+      <div style="min-width:70px;background:#F5F5F5;border-radius:12px;padding:10px;text-align:center;box-shadow:var(--shadow);opacity:0.5;cursor:pointer" onclick="goToScreen('collection')">
+        <div style="font-size:1.8rem">🔒</div>
+        <div style="font-size:0.6rem;color:var(--text-mid);margin-top:2px;font-weight:700">+9 nữa</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LEARN SCREEN ===== -->
+<div id="learn" class="screen">
+  <div class="topbar">
+    <h1>📚 Bản đồ học</h1>
+    <div class="currency-badge">⭐ <span class="stars-hdr">85</span></div>
+  </div>
+  <div class="content">
+    <!-- Chặng 1 -->
+    <div class="chan-card unlocked" id="chan1">
+      <div class="chan-header" onclick="toggleChan('chan1-games')">
+        <div class="chan-icon">🌱</div>
+        <div>
+          <div class="chan-title">Chặng 1 — Khởi động</div>
+          <div class="chan-sub">Vận động tinh, âm thanh, thị giác · 2 tháng</div>
+        </div>
+        <div class="progress-pill">3/4</div>
+      </div>
+      <div class="chan-progress-bar"><div class="chan-progress-fill" style="width:75%"></div></div>
+      <div class="games-grid" id="chan1-games">
+        <div class="game-dot done" onclick="openGame('trace')" title="Vẽ nét cơ bản">✏️</div>
+        <div class="game-dot done" onclick="openGame('listen')" title="Nghe và đoán">👂</div>
+        <div class="game-dot done" onclick="openGame('memory')" title="Tìm cặp giống nhau">🃏</div>
+        <div class="game-dot current" onclick="openGame('balloon')" title="Bóng vần">🎈</div>
+      </div>
+    </div>
+
+    <!-- Chặng 2 -->
+    <div class="chan-card unlocked" id="chan2">
+      <div class="chan-header" onclick="toggleChan('chan2-games')">
+        <div class="chan-icon">🔤</div>
+        <div>
+          <div class="chan-title">Chặng 2 — Nguyên âm</div>
+          <div class="chan-sub">11 nguyên âm: a ă â e ê i o ô ơ u ư · 2 tháng</div>
+        </div>
+        <div class="progress-pill">2/4</div>
+      </div>
+      <div class="chan-progress-bar"><div class="chan-progress-fill" style="width:50%"></div></div>
+      <div class="games-grid" id="chan2-games" style="display:none">
+        <div class="game-dot done" title="Tìm chữ trong rừng">🌲</div>
+        <div class="game-dot done" title="Nghe và chọn">🔊</div>
+        <div class="game-dot current" onclick="openGame('trace')" title="Tô chữ phép thuật">✨</div>
+        <div class="game-dot locked" title="Ngôi nhà của chữ">🏠</div>
+      </div>
+    </div>
+
+    <!-- Chặng 3 -->
+    <div class="chan-card unlocked">
+      <div class="chan-header" onclick="toggleChan('chan3-games')">
+        <div class="chan-icon">🅱️</div>
+        <div>
+          <div class="chan-title">Chặng 3 — Phụ âm</div>
+          <div class="chan-sub">17 phụ âm b c d đ g h k l m n … · 3 tháng</div>
+        </div>
+        <div class="progress-pill">1/4</div>
+      </div>
+      <div class="chan-progress-bar"><div class="chan-progress-fill" style="width:25%"></div></div>
+      <div class="games-grid" id="chan3-games" style="display:none">
+        <div class="game-dot done" title="Bắt đầu bằng chữ">🔤</div>
+        <div class="game-dot locked" title="Chữ ẩn trong tranh">🖼️</div>
+        <div class="game-dot locked" title="Đua xe phụ âm">🏎️</div>
+        <div class="game-dot locked" title="Tô phụ âm nhiều nét">✏️</div>
+      </div>
+    </div>
+
+    <!-- Chặng 4 -->
+    <div class="chan-card locked">
+      <div class="chan-header">
+        <div class="chan-icon">🎵</div>
+        <div>
+          <div class="chan-title">Chặng 4 — Thanh điệu</div>
+          <div class="chan-sub">6 thanh: ngang sắc huyền hỏi ngã nặng · 1 tháng</div>
+        </div>
+        <div class="progress-pill" style="opacity:0.5">🔒</div>
+      </div>
+      <div class="chan-progress-bar"><div class="chan-progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Chặng 5 -->
+    <div class="chan-card locked">
+      <div class="chan-header">
+        <div class="chan-icon">📖</div>
+        <div>
+          <div class="chan-title">Chặng 5 — Ghép vần</div>
+          <div class="chan-sub">Phụ âm + nguyên âm + thanh · 3 tháng</div>
+        </div>
+        <div class="progress-pill" style="opacity:0.5">🔒</div>
+      </div>
+      <div class="chan-progress-bar"><div class="chan-progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Chặng 6 -->
+    <div class="chan-card locked">
+      <div class="chan-header">
+        <div class="chan-icon">📚</div>
+        <div>
+          <div class="chan-title">Chặng 6 — Đọc câu</div>
+          <div class="chan-sub">Đọc câu và từ hoàn chỉnh · 2 tháng</div>
+        </div>
+        <div class="progress-pill" style="opacity:0.5">🔒</div>
+      </div>
+      <div class="chan-progress-bar"><div class="chan-progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHOP SCREEN ===== -->
+<div id="shop" class="screen">
+  <div class="topbar">
+    <h1>🥕 Cửa hàng</h1>
+    <div class="currency-badge">⭐ <span id="shopStars">85</span></div>
+    <div class="currency-badge">🥕 <span id="shopAcorns">12</span></div>
+  </div>
+  <div class="content">
+    <div class="shop-tabs">
+      <button class="shop-tab active" onclick="switchShopTab('food',this)">🍎 Đồ ăn</button>
+      <button class="shop-tab" onclick="switchShopTab('furniture',this)">🛋 Nội thất</button>
+      <button class="shop-tab" onclick="switchShopTab('deco',this)">🎨 Trang trí</button>
+      <button class="shop-tab" onclick="switchShopTab('clothing',this)">👕 Trang phục</button>
+    </div>
+
+    <div id="shop-food" class="shop-grid"></div>
+    <div id="shop-furniture" class="shop-grid" style="display:none"></div>
+    <div id="shop-deco" class="shop-grid" style="display:none"></div>
+    <div id="shop-clothing" class="shop-grid" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ===== COLLECTION SCREEN ===== -->
+<div id="collection" class="screen">
+  <div class="topbar">
+    <h1>✨ Bộ sưu tập</h1>
+  </div>
+  <div class="content">
+    <div class="collection-progress">
+      <div style="font-size:2.5rem">🏆</div>
+      <div class="cp-text">
+        <div class="cp-count" id="collCount">3/12</div>
+        <div class="cp-label">vật phẩm đã mở khoá</div>
+        <div class="cp-bar"><div class="cp-fill" id="collBar" style="width:25%"></div></div>
+      </div>
+    </div>
+
+    <div class="theme-tabs" id="collThemeTabs">
+      <button class="theme-tab active" onclick="switchCollTheme('forest',this)">🌿 Rừng</button>
+      <button class="theme-tab" onclick="switchCollTheme('flower',this)">🌸 Hoa lá</button>
+      <button class="theme-tab" onclick="switchCollTheme('space',this)">⭐ Vũ trụ</button>
+      <button class="theme-tab" onclick="switchCollTheme('insect',this)">🦋 Côn trùng</button>
+      <button class="theme-tab" onclick="switchCollTheme('owned',this)">🛍 Đã mua</button>
+    </div>
+
+    <div class="collection-grid" id="collGrid"></div>
+  </div>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="goToScreen('home')">
+    <span class="icon">🏠</span><span>Nhà</span>
+  </button>
+  <button class="nav-btn" id="nav-learn" onclick="goToScreen('learn')">
+    <span class="icon">📚</span><span>Học</span>
+  </button>
+  <button class="nav-btn" id="nav-shop" onclick="goToScreen('shop')">
+    <span class="icon">🥕</span><span>Cửa hàng</span>
+  </button>
+  <button class="nav-btn" id="nav-collection" onclick="goToScreen('collection')">
+    <span class="icon">✨</span><span>Sưu tập</span>
+  </button>
+</div>
+
+<!-- ===== GAME MODAL ===== -->
+<div id="gameModal" class="game-modal">
+  <div class="game-box" id="gameBox"></div>
+</div>
+
+<!-- ===== FEED MODAL ===== -->
+<div id="feedModal" class="game-modal">
+  <div class="game-box">
+    <h2 class="game-title">🥕 Cho Bé Thỏ ăn</h2>
+    <p class="game-desc">Chọn món ăn từ kho của bé</p>
+    <div class="feed-choices" id="feedChoices"></div>
+    <button class="game-btn secondary" onclick="closeFeedModal()">Đóng</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+// ===== LOCALSTORAGE PERSISTENCE =====
+const LS_KEY = 'betho_v2';
+const DEFAULT_STATE = {
+  kidName:'', selectedTheme:'forest', stars:0, acorns:0,
+  pet:{food:80,happy:80,clean:80}, streak:0, lastPlayDate:'',
+  inventory:{}, owned:[], wishlist:[], letterIdx:0,
+  collection:{
+    forest:Array(12).fill(false), flower:Array(12).fill(false),
+    space:Array(12).fill(false),  insect:Array(12).fill(false),
+  }
+};
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      ...state, letterIdx: (typeof currentLetterIdx!=='undefined') ? currentLetterIdx : 0
+    }));
+  } catch(e) {}
+}
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    const m = {...DEFAULT_STATE, ...s};
+    m.pet = {...DEFAULT_STATE.pet, ...(s.pet||{})};
+    m.collection = {};
+    for (const t of Object.keys(DEFAULT_STATE.collection)) {
+      m.collection[t] = (Array.isArray(s.collection&&s.collection[t]))
+        ? s.collection[t] : Array(12).fill(false);
+    }
+    return m;
+  } catch(e) { return null; }
+}
+const _sv = loadSavedState();
+const state = _sv ? {..._sv} : {
+  ...DEFAULT_STATE,
+  collection:{
+    forest:Array(12).fill(false), flower:Array(12).fill(false),
+    space:Array(12).fill(false),  insect:Array(12).fill(false),
+  }
+};
+
+const themes = {
+  forest: {
+    label: '🌿 Rừng',
+    items: [
+      {e:'🥕',n:'Cà rốt tươi',r:'common'},
+      {e:'🍂',n:'Lá khô',r:'common'},
+      {e:'🌳',n:'Cây thông',r:'common'},
+      {e:'🍄',n:'Nấm',r:'common'},
+      {e:'🌿',n:'Bụi cỏ',r:'common'},
+      {e:'🪺',n:'Tổ chim',r:'rare'},
+      {e:'🦔',n:'Bạn nhím',r:'rare'},
+      {e:'🐰',n:'Bạn sóc',r:'rare'},
+      {e:'🦊',n:'Bạn cáo',r:'rare'},
+      {e:'🌲',n:'Cây thông cổ',r:'epic'},
+      {e:'✨',n:'Cà rốt vàng',r:'epic'},
+      {e:'👑',n:'Vua cà rốt',r:'legendary'},
+    ]
+  },
+  flower: {
+    label: '🌸 Hoa lá',
+    items: [
+      {e:'🌸',n:'Hoa anh đào',r:'common'},{e:'🌷',n:'Tulip',r:'common'},{e:'🌹',n:'Hoa hồng',r:'common'},
+      {e:'🌻',n:'Hướng dương',r:'common'},{e:'🌺',n:'Dâm bụt',r:'common'},{e:'🌼',n:'Cúc trắng',r:'rare'},
+      {e:'🍀',n:'Cỏ 4 lá',r:'rare'},{e:'🌱',n:'Mầm cây',r:'rare'},{e:'🪴',n:'Cây cảnh',r:'rare'},
+      {e:'🍁',n:'Lá phong',r:'epic'},{e:'🌈',n:'Vườn cầu vồng',r:'epic'},{e:'🦋',n:'Bướm chúa',r:'legendary'},
+    ]
+  },
+  space: {
+    label: '⭐ Vũ trụ',
+    items: [
+      {e:'⭐',n:'Sao thường',r:'common'},{e:'🌟',n:'Sao sáng',r:'common'},{e:'✨',n:'Tia sáng',r:'common'},
+      {e:'🌙',n:'Trăng lưỡi liềm',r:'common'},{e:'☀️',n:'Mặt trời',r:'common'},{e:'🪐',n:'Sao Thổ',r:'rare'},
+      {e:'🌍',n:'Trái đất',r:'rare'},{e:'🌠',n:'Sao băng',r:'rare'},{e:'🚀',n:'Tên lửa',r:'rare'},
+      {e:'🛸',n:'Đĩa bay',r:'epic'},{e:'👽',n:'Bạn ngoài hành tinh',r:'epic'},{e:'🌌',n:'Dải ngân hà',r:'legendary'},
+    ]
+  },
+  insect: {
+    label: '🦋 Côn trùng',
+    items: [
+      {e:'🦋',n:'Bướm',r:'common'},{e:'🐝',n:'Ong',r:'common'},{e:'🐞',n:'Bọ rùa',r:'common'},
+      {e:'🐛',n:'Sâu',r:'common'},{e:'🪲',n:'Bọ cánh cứng',r:'common'},{e:'🦗',n:'Cào cào',r:'rare'},
+      {e:'🐜',n:'Kiến đỏ',r:'rare'},{e:'🪰',n:'Ruồi vàng',r:'rare'},{e:'🕷️',n:'Nhện',r:'rare'},
+      {e:'🐌',n:'Ốc sên',r:'epic'},{e:'🦂',n:'Bọ cạp vàng',r:'epic'},{e:'🪳',n:'Vua côn trùng',r:'legendary'},
+    ]
+  }
+};
+
+const shopData = {
+  food: [
+    {e:'🥕',n:'Cà rốt tươi',eff:'+25 No, +5 Vui',price:5,unit:'⭐',daily:true},
+    {e:'🥜',n:'Hạt dẻ',eff:'+30 No',price:5,unit:'⭐'},
+    {e:'🌽',n:'Bắp ngô',eff:'+25 No, +5 Vui',price:6,unit:'⭐'},
+    {e:'🍎',n:'Táo đỏ',eff:'+50 No',price:8,unit:'⭐'},
+    {e:'🥕',n:'Cà rốt',eff:'+25 No, +5 Vui',price:6,unit:'⭐'},
+    {e:'🍞',n:'Bánh mì',eff:'+60 No',price:10,unit:'⭐'},
+    {e:'🥛',n:'Sữa',eff:'+20 No, +5 Sạch',price:7,unit:'⭐'},
+    {e:'🍯',n:'Mật ong',eff:'+60 No, +20 Vui',price:18,unit:'⭐'},
+    {e:'🍪',n:'Bánh quy',eff:'+50 No, +10 Vui',price:12,unit:'⭐'},
+    {e:'🌟',n:'Cà rốt vàng',eff:'+100 tất cả',price:5,unit:'🥕'},
+  ],
+  furniture: [
+    {e:'🛏',n:'Giường gỗ',eff:'Góc trái',price:50,unit:'⭐',owned:true},
+    {e:'🛌',n:'Giường nệm sang',eff:'Góc trái',price:120,unit:'⭐'},
+    {e:'🪑',n:'Ghế gỗ',eff:'Góc phải',price:30,unit:'⭐'},
+    {e:'🛋',n:'Sofa nệm',eff:'3 chỗ ngồi',price:80,unit:'⭐'},
+    {e:'🪞',n:'Gương',eff:'Bé Thỏ tự ngắm',price:25,unit:'⭐'},
+    {e:'📚',n:'Kệ sách',eff:'Trưng sách',price:60,unit:'⭐'},
+    {e:'🔥',n:'Lò sưởi',eff:'Mùa đông ấm',price:100,unit:'⭐'},
+    {e:'🛁',n:'Bồn tắm sang',eff:'Tắm vui hơn',price:60,unit:'⭐'},
+  ],
+  deco: [
+    {e:'🌿',n:'Cây cảnh nhỏ',eff:'Sàn',price:15,unit:'⭐',owned:true},
+    {e:'🪴',n:'Cây cảnh lớn',eff:'Sàn',price:30,unit:'⭐'},
+    {e:'🖼',n:'Tranh hoa',eff:'Tường',price:20,unit:'⭐'},
+    {e:'🕯',n:'Nến thơm',eff:'+1 Vui/phút',price:12,unit:'⭐'},
+    {e:'💡',n:'Đèn ngủ',eff:'Đẹp khi ngủ',price:28,unit:'⭐'},
+    {e:'🎈',n:'Bóng bay',eff:'Trần nhà',price:8,unit:'⭐'},
+    {e:'🏮',n:'Đèn lồng',eff:'Tết Trung Thu',price:25,unit:'⭐'},
+    {e:'🦋',n:'Đèn bướm',eff:'Legendary',price:15,unit:'🥕'},
+  ],
+  clothing: [
+    {e:'🎩',n:'Mũ phù thuỷ',eff:'Đầu',price:25,unit:'⭐'},
+    {e:'🧢',n:'Mũ lưỡi trai',eff:'Đầu',price:15,unit:'⭐'},
+    {e:'👑',n:'Vương miện',eff:'Đầu · Hiếm',price:100,unit:'⭐'},
+    {e:'🎓',n:'Mũ tốt nghiệp',eff:'Chặng 6',price:40,unit:'⭐'},
+    {e:'🧣',n:'Khăn quàng đỏ',eff:'Cổ',price:18,unit:'⭐'},
+    {e:'🕶',n:'Kính râm',eff:'Mặt',price:12,unit:'⭐'},
+    {e:'🦺',n:'Áo vest',eff:'Thân',price:35,unit:'⭐'},
+    {e:'🎭',n:'Áo siêu nhân',eff:'Thân · Hiếm',price:10,unit:'🥕'},
+  ]
+};
+
+// ===== ONBOARDING =====
+let currentStep = 1;
+function nextStep(n) {
+  document.getElementById('step' + currentStep).style.display = 'none';
+  currentStep = n;
+  document.getElementById('step' + n).style.display = 'block';
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.toggle('active', i < n);
+  });
+}
+function selectTheme(t, el) {
+  state.selectedTheme = t;
+  document.querySelectorAll('.theme-option').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function startApp() {
+  const name = document.getElementById('kidName').value.trim() || 'Bé Thỏ';
+  state.kidName = name;
+  enterApp();
+}
+function enterApp() {
+  const today = new Date().toDateString();
+  if (state.lastPlayDate !== today) {
+    const yest = new Date(Date.now()-86400000).toDateString();
+    state.streak = (state.lastPlayDate===yest) ? (state.streak||0)+1 : 1;
+    state.lastPlayDate = today;
+  }
+  document.getElementById('petNameDisplay').textContent = state.kidName;
+  document.getElementById('onboard').classList.remove('active');
+  document.getElementById('home').classList.add('active');
+  const sEl = document.querySelector('.streak-num');
+  if (sEl) sEl.textContent = '🔥 ' + (state.streak||1);
+  renderShop(); renderCollection('forest'); updateUI(); saveState();
+}
+
+// ===== NAVIGATION =====
+function goToScreen(s) {
+  document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
+  document.getElementById(s).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  const nb = document.getElementById('nav-' + s);
+  if (nb) nb.classList.add('active');
+  if (s === 'collection') syncOwnedToCollection();
+}
+
+function syncOwnedToCollection() {
+  for (const tab of ['furniture','deco','clothing']) {
+    shopData[tab].forEach(it => {
+      if (state.owned.includes(it.n)) unlockCollectionItem(it.n, it.e);
+    });
+  }
+}
+
+// ===== UI UPDATE =====
+function updateUI() {
+  const p = state.pet;
+  document.getElementById('foodBar').style.width = p.food + '%';
+  document.getElementById('happyBar').style.width = p.happy + '%';
+  document.getElementById('cleanBar').style.width = p.clean + '%';
+  document.getElementById('foodVal').textContent = p.food + '%';
+  document.getElementById('happyVal').textContent = p.happy + '%';
+  document.getElementById('cleanVal').textContent = p.clean + '%';
+  document.getElementById('starsDisplay').textContent = state.stars;
+  document.getElementById('acornDisplay').textContent = state.acorns;
+  document.getElementById('shopStars').textContent = state.stars;
+  document.getElementById('shopAcorns').textContent = state.acorns;
+  // mood text
+  const avg = (p.food + p.happy + p.clean) / 3;
+  let mood = '😊 Đang vui vẻ và khỏe mạnh!';
+  if (avg < 30) mood = '😢 Rất buồn... cần chăm sóc ngay!';
+  else if (avg < 60) mood = '😐 Hơi buồn, cần được quan tâm';
+  document.getElementById('petMoodText').textContent = mood;
+  const avatar = document.getElementById('petAvatar');
+  avatar.textContent = avg < 30 ? '😢' : '🐰';
+  saveState();
+}
+
+// ===== PET ACTIONS =====
+let petTapCount = 0, petTapTimer = null;
+function petTap() {
+  const el = document.getElementById('petAvatar');
+  el.classList.remove('happy');
+  void el.offsetWidth;
+  el.classList.add('happy');
+  state.pet.happy = Math.min(100, state.pet.happy + 5);
+  updateUI();
+  showToast('Bé Thỏ thích được cưng! 🐰');
+  petTapCount++;
+  clearTimeout(petTapTimer);
+  petTapTimer = setTimeout(() => petTapCount = 0, 2000);
+  if (petTapCount >= 7) {
+    petTapCount = 0;
+    if (confirm('⚠️ Xoá toàn bộ dữ liệu và bắt đầu lại?')) {
+      localStorage.removeItem(LS_KEY);
+      location.reload();
+    }
+  }
+}
+
+function bathPet() {
+  state.pet.clean = Math.min(100, state.pet.clean + 30);
+  updateUI();
+  showToast('🛁 Bé Thỏ sạch sẽ thơm tho rồi!');
+  confetti();
+}
+
+function playPet() {
+  state.pet.happy = Math.min(100, state.pet.happy + 20);
+  updateUI();
+  showToast('🎮 Bé Thỏ vui lắm!');
+}
+
+// ===== FEED =====
+function openFeedModal() {
+  const inv = [
+    {e:'🥕',n:'Cà rốt',eff:'+25 No, +5 Vui'},
+    {e:'🌽',n:'Bắp ngô',eff:'+20 No, +5 Vui'},
+    {e:'🍎',n:'Táo đỏ',eff:'+50 No'},
+    {e:'🥜',n:'Hạt dẻ',eff:'+30 No'},
+    {e:'🍯',n:'Mật ong',eff:'+40 No, +15 Vui'},
+    {e:'🍪',n:'Bánh quy',eff:'+35 No, +10 Vui'},
+  ];
+  const box = document.getElementById('feedChoices');
+  box.innerHTML = inv.map(i => `
+    <div class="feed-item" onclick="feedPet('${i.e}','${i.n}')">
+      <div class="feed-emoji">${i.e}</div>
+      <div class="feed-name">${i.n}</div>
+      <div class="feed-effect">${i.eff}</div>
+    </div>
+  `).join('');
+  document.getElementById('feedModal').classList.add('open');
+}
+function feedPet(e, n) {
+  const gains = {'🥕': [25,5,0], '🍎': [50,0,0], '🌽': [20,5,0], '🥕': [25,5,0]};
+  const g = {'🥕':[25,5,0],'🍎':[50,0,0],'🌽':[20,5,0],'🥜':[30,0,0],'🍞':[40,0,0],'🥛':[20,0,5],'🍯':[40,15,0],'🍪':[35,10,0],'🌟':[100,100,100]}[e] || [20,0,0];
+
+  // Hide food choices, show eating animation
+  document.getElementById('feedChoices').style.display = 'none';
+  const eatArea = document.getElementById('eatAnimArea');
+  const flyEmoji = document.getElementById('foodFlyEmoji');
+  const eatMsg = document.getElementById('eatMsg');
+  const bunnyEmoji = document.getElementById('bunnyEatEmoji');
+  eatArea.style.display = 'block';
+  flyEmoji.textContent = e;
+
+  // Phase 1: food flies toward bunny
+  setTimeout(() => {
+    flyEmoji.style.opacity = '1';
+    flyEmoji.style.transform = 'translate(-20px, 10px) scale(1.3)';
+  }, 50);
+
+  // Phase 2: bunny chomps
+  setTimeout(() => {
+    flyEmoji.style.opacity = '0';
+    flyEmoji.style.transform = 'translate(-30px, 15px) scale(0.3)';
+    bunnyEmoji.textContent = '😋';
+    eatMsg.textContent = `${n} ngon quá! 😋`;
+  }, 450);
+
+  // Phase 3: bunny happy + stats update
+  setTimeout(() => {
+    bunnyEmoji.textContent = '🐰';
+    state.pet.food = Math.min(100, state.pet.food + g[0]);
+    state.pet.happy = Math.min(100, state.pet.happy + g[1]);
+    state.pet.clean = Math.min(100, state.pet.clean + g[2]);
+    updateUI();
+    confetti();
+    const av = document.getElementById('petAvatar');
+    av.classList.remove('happy'); void av.offsetWidth; av.classList.add('happy');
+    eatMsg.textContent = `+${g[0]} no bụng${g[1]>0?' +'+g[1]+' vui':''} 🎉`;
+    eatMsg.style.color = '#4CAF50';
+    showToast(`${e} Bé Thỏ ăn ${n} ngon lắm!`);
+  }, 1600);
+
+  // Phase 4: close after delay
+  setTimeout(() => {
+    document.getElementById('feedChoices').style.display = 'grid';
+    flyEmoji.style.opacity = '0';
+    flyEmoji.style.transform = '';
+    eatArea.style.display = 'none';
+    eatMsg.textContent = '';
+    closeFeedModal();
+  }, 2200);
+}
+function closeFeedModal() { document.getElementById('feedModal').classList.remove('open'); }
+
+// ===== SHOP =====
+function renderShop() {
+  const daily = 'Cà rốt nhỏ';
+  for (const [tab, items] of Object.entries(shopData)) {
+    const grid = document.getElementById('shop-' + tab);
+    grid.innerHTML = items.map(it => {
+      const isOwned = state.owned.includes(it.n);
+      const isWish = state.wishlist.includes(it.n);
+      const isDaily = it.daily;
+      const unit = it.unit === '🥕' ? 'acorn' : '';
+      return `<div class="shop-item ${isOwned?'owned':''}" onclick="buyItem('${it.n}',${it.price},'${it.unit}','${tab}')">
+        ${isDaily ? '<div class="deal-badge">-30%</div>' : ''}
+        ${isOwned ? '<div class="owned-badge">✓ Có</div>' : ''}
+        <button class="wish-btn" onclick="event.stopPropagation();toggleWish('${it.n}',this)">${isWish ? '❤️' : '🤍'}</button>
+        <span class="item-emoji">${it.e}</span>
+        <div class="item-name">${it.n}</div>
+        <div class="item-effect">${it.eff}</div>
+        <div class="item-price ${unit}">${it.unit} ${isDaily ? '<s>'+(it.price)+'</s> '+ Math.floor(it.price*0.7) : it.price}</div>
+      </div>`;
+    }).join('');
+  }
+}
+function switchShopTab(tab, el) {
+  document.querySelectorAll('.shop-tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  ['food','furniture','deco','clothing'].forEach(t => {
+    document.getElementById('shop-' + t).style.display = t === tab ? 'grid' : 'none';
+  });
+}
+function buyItem(name, price, unit, tab) {
+  const cur = unit === '🥕' ? state.acorns : state.stars;
+  const actualPrice = shopData[tab].find(i=>i.n===name)?.daily ? Math.floor(price*0.7) : price;
+  if (cur < actualPrice) { showToast('😔 Chưa đủ ' + unit + ' để mua!'); return; }
+  if (unit === '🥕') state.acorns -= actualPrice; else state.stars -= actualPrice;
+
+  if (tab === 'food') {
+    state.pet.food = Math.min(100, state.pet.food + 20);
+    showToast('🎉 Đã mua và cho Bé Thỏ ăn!');
+  } else {
+    const isNew = !state.owned.includes(name);
+    if (isNew) {
+      state.owned.push(name);
+      const shopItem = shopData[tab].find(i => i.n === name);
+      const emoji = shopItem ? shopItem.e : '';
+      const unlocked = unlockCollectionItem(name, emoji);
+      if (unlocked) {
+        showToast('✨ Mở khoá bộ sưu tập: ' + emoji + ' ' + name + '!');
+        setTimeout(() => confetti(), 300);
+      } else {
+        showToast('✅ Đã mua ' + emoji + ' ' + name + '!');
+      }
+    } else {
+      showToast('✅ ' + name + ' đã có trong kho rồi!');
+    }
+  }
+  updateUI();
+  confetti();
+  renderShop();
+  saveState();
+}
+
+function unlockCollectionItem(name, emoji) {
+  let found = false;
+  for (const [themeName, themeData] of Object.entries(themes)) {
+    themeData.items.forEach((item, idx) => {
+      if ((item.n === name || item.e === emoji) && !state.collection[themeName][idx]) {
+        state.collection[themeName][idx] = true;
+        found = true;
+      }
+    });
+  }
+  if (found) saveState();
+  if (found) saveState();
+  return found;
+}
+function toggleWish(name, btn) {
+  if (state.wishlist.includes(name)) {
+    state.wishlist = state.wishlist.filter(x => x !== name);
+    btn.textContent = '🤍';
+  } else {
+    state.wishlist.push(name);
+    btn.textContent = '❤️';
+    showToast('❤️ Đã thêm vào danh sách yêu thích!');
+  }
+  saveState();
+}
+
+// ===== COLLECTION =====
+function renderCollection(theme) {
+  const grid = document.getElementById('collGrid');
+
+  if (theme === 'owned') {
+    const ownedItems = [];
+    for (const tab of ['furniture','deco','clothing']) {
+      shopData[tab].forEach(it => { if (state.owned.includes(it.n)) ownedItems.push(it); });
+    }
+    document.getElementById('collCount').textContent = ownedItems.length + ' vật phẩm';
+    const maxItems = shopData.furniture.length + shopData.deco.length + shopData.clothing.length;
+    document.getElementById('collBar').style.width = Math.min(100, ownedItems.length / maxItems * 100) + '%';
+    grid.innerHTML = ownedItems.length === 0
+      ? `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-light)">
+          <div style="font-size:2.5rem;margin-bottom:8px">🛍</div>
+          <div style="font-size:0.85rem;font-weight:600">Chưa mua gì cả — ghé cửa hàng nhé!</div>
+         </div>`
+      : ownedItems.map(it => `
+          <div class="coll-item">
+            <div class="coll-emoji">${it.e}</div>
+            <div class="coll-name">${it.n}</div>
+            <div class="rarity-dot rarity-common"></div>
+          </div>`).join('');
+    return;
+  }
+
+  const t = themes[theme];
+  const unlocked = state.collection[theme];
+  const count = unlocked.filter(Boolean).length;
+  const total = t.items.length;
+  document.getElementById('collCount').textContent = count + '/' + total;
+  document.getElementById('collBar').style.width = (count/total*100) + '%';
+  grid.innerHTML = t.items.map((item, i) => {
+    const got = unlocked[i];
+    return `<div class="coll-item ${got ? '' : 'locked'}">
+      <div class="coll-emoji">${got ? item.e : '🔒'}</div>
+      <div class="coll-name">${got ? item.n : '???'}</div>
+      <div class="rarity-dot rarity-${item.r}"></div>
+    </div>`;
+  }).join('');
+}
+function switchCollTheme(theme, el) {
+  document.querySelectorAll('.theme-tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  renderCollection(theme);
+}
+
+// ===== TOGGLE CHẶNG =====
+function toggleChan(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'grid' : 'none';
+}
+
+// ===== MINI GAMES =====
+let memCards = [], memFlipped = [], memMatched = 0;
+let memMoves = 0;
+
+function openGame(type) {
+  const modal = document.getElementById('gameModal');
+  const box = document.getElementById('gameBox');
+  modal.classList.add('open');
+
+  if (type === 'memory') renderMemoryGame(box);
+  else if (type === 'trace') renderTraceGame(box);
+  else if (type === 'balloon') renderBalloonGame(box);
+  else if (type === 'match') renderMatchGame(box);
+  else renderListenGame(box);
+}
+function closeGame() { document.getElementById('gameModal').classList.remove('open'); }
+
+// --- MEMORY ---
+const memEmojis = ['🌰','🍂','🌳','🍄','🌿','🪺','🦔','🐰'];
+function renderMemoryGame(box) {
+  memMatched = 0; memFlipped = []; memMoves = 0;
+  const items = [...memEmojis.slice(0,4), ...memEmojis.slice(0,4)];
+  items.sort(() => Math.random() - 0.5);
+  memCards = items;
+  box.innerHTML = `
+    <button class="game-close" onclick="closeGame()">✕</button>
+    <div class="game-title">🃏 Tìm cặp giống nhau</div>
+    <div class="game-desc">Lật 2 thẻ để tìm cặp! Lượt: <span id="moveCount">0</span></div>
+    <div class="memory-grid" id="memGrid">
+      ${items.map((e,i) => `<div class="mem-card" id="mc${i}" onclick="flipCard(${i})">
+        <span class="back">${e}</span>
+      </div>`).join('')}
+    </div>
+    <div id="memResult"></div>
+  `;
+}
+function flipCard(i) {
+  const card = document.getElementById('mc' + i);
+  if (card.classList.contains('matched') || card.classList.contains('flipped')) return;
+  if (memFlipped.length >= 2) return;
+  card.classList.add('flipped');
+  card.textContent = memCards[i];
+  memFlipped.push(i);
+  if (memFlipped.length === 2) {
+    memMoves++;
+    document.getElementById('moveCount').textContent = memMoves;
+    const [a, b] = memFlipped;
+    if (memCards[a] === memCards[b]) {
+      document.getElementById('mc'+a).classList.add('matched');
+      document.getElementById('mc'+b).classList.add('matched');
+      memMatched++;
+      memFlipped = [];
+      if (memMatched === 4) setTimeout(() => endMemory(), 400);
+    } else {
+      setTimeout(() => {
+        document.getElementById('mc'+a).classList.remove('flipped');
+        document.getElementById('mc'+a).textContent = '';
+        document.getElementById('mc'+b).classList.remove('flipped');
+        document.getElementById('mc'+b).textContent = '';
+        memFlipped = [];
+      }, 800);
+    }
+  }
+}
+function endMemory() {
+  const stars = memMoves <= 10 ? 3 : memMoves <= 14 ? 2 : 1;
+  const earned = stars * 3;
+  state.stars += earned;
+  updateUI();
+  confetti();
+  document.getElementById('memResult').innerHTML = `
+    <div class="stars-earned">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+    <div class="reward-text">+${earned} sao · Hoàn thành trong ${memMoves} lượt!</div>
+    <button class="game-btn" onclick="renderMemoryGame(document.getElementById('gameBox'))">🔄 Chơi lại</button>
+    <button class="game-btn secondary" style="margin-top:6px" onclick="closeGame()">Đóng</button>
+  `;
+}
+
+// ============================================================
+// --- TRACE GAME (Canvas handwriting with stroke validation) ---
+// ============================================================
+
+// Each letter has strokes defined as arrays of [x,y] normalised 0–1
+// These form the "ideal path" the child should follow
+const LETTER_DATA = {
+  // ===== NGUYÊN ÂM =====
+  a: { word:'áo 👕', strokes:[
+    // oval counter-clockwise, bắt đầu từ bên phải trên
+    [[.68,.35],[.64,.22],[.55,.17],[.44,.17],[.34,.23],[.27,.34],[.25,.48],[.27,.62],[.35,.73],[.47,.78],[.58,.75],[.65,.64],[.68,.50],[.68,.35]],
+    // đuôi xuống phải
+    [[.68,.35],[.68,.58],[.68,.72],[.72,.78],[.78,.72]],
+  ]},
+  ă: { word:'ăn 🍽️', strokes:[
+    [[.68,.35],[.64,.22],[.55,.17],[.44,.17],[.34,.23],[.27,.34],[.25,.48],[.27,.62],[.35,.73],[.47,.78],[.58,.75],[.65,.64],[.68,.50],[.68,.35]],
+    [[.68,.35],[.68,.58],[.68,.72],[.72,.78],[.78,.72]],
+    // dấu ˘ (breve) ở trên
+    [[.35,.10],[.41,.06],[.50,.05],[.59,.06],[.65,.10]],
+  ]},
+  â: { word:'âm 🎵', strokes:[
+    [[.68,.35],[.64,.22],[.55,.17],[.44,.17],[.34,.23],[.27,.34],[.25,.48],[.27,.62],[.35,.73],[.47,.78],[.58,.75],[.65,.64],[.68,.50],[.68,.35]],
+    [[.68,.35],[.68,.58],[.68,.72],[.72,.78],[.78,.72]],
+    // dấu ^ ở trên
+    [[.38,.12],[.50,.04],[.62,.12]],
+  ]},
+  e: { word:'em 👦', strokes:[
+    // nét ngang giữa trước, rồi vòng lên trên và xuống dưới
+    [[.25,.50],[.48,.50],[.62,.50],[.68,.50]],
+    [[.68,.50],[.66,.38],[.60,.28],[.50,.22],[.39,.22],[.29,.29],[.24,.40],[.24,.52],[.28,.63],[.37,.73],[.50,.78],[.62,.74],[.70,.65]],
+  ]},
+  ê: { word:'ếch 🐸', strokes:[
+    [[.25,.52],[.48,.52],[.62,.52],[.68,.52]],
+    [[.68,.52],[.66,.40],[.60,.30],[.50,.24],[.39,.24],[.29,.31],[.24,.42],[.24,.54],[.28,.65],[.37,.75],[.50,.80],[.62,.76],[.70,.67]],
+    // dấu ^ ở trên
+    [[.40,.14],[.50,.06],[.60,.14]],
+  ]},
+  i: { word:'in 📝', strokes:[
+    [[.50,.38],[.50,.52],[.50,.65],[.50,.78]],
+    // chấm i: vẽ một chấm nhỏ (đường ngang ngắn)
+    [[.46,.26],[.54,.26]],
+  ]},
+  o: { word:'ong 🐝', strokes:[
+    [[.65,.42],[.60,.28],[.50,.22],[.40,.22],[.30,.29],[.25,.42],[.25,.56],[.30,.68],[.40,.76],[.50,.78],[.60,.73],[.67,.61],[.68,.48],[.65,.42]],
+  ]},
+  ô: { word:'ôm 🤗', strokes:[
+    [[.65,.45],[.60,.31],[.50,.25],[.40,.25],[.30,.32],[.25,.45],[.25,.58],[.30,.70],[.40,.78],[.50,.80],[.60,.76],[.67,.64],[.68,.51],[.65,.45]],
+    [[.40,.16],[.50,.08],[.60,.16]],
+  ]},
+  ơ: { word:'ơi 🌸', strokes:[
+    [[.65,.45],[.60,.31],[.50,.25],[.40,.25],[.30,.32],[.25,.45],[.25,.58],[.30,.70],[.40,.78],[.50,.80],[.60,.76],[.67,.64],[.68,.51],[.65,.45]],
+    // đuôi ơ
+    [[.68,.45],[.73,.40],[.76,.45],[.73,.50]],
+  ]},
+  u: { word:'uống 🥤', strokes:[
+    [[.30,.26],[.30,.44],[.30,.60],[.33,.72],[.40,.78],[.50,.80],[.60,.76],[.67,.65],[.70,.52],[.70,.38],[.70,.26]],
+  ]},
+  ư: { word:'ướt 💧', strokes:[
+    [[.28,.26],[.28,.44],[.28,.60],[.31,.72],[.38,.78],[.48,.80],[.58,.76],[.65,.65],[.68,.52],[.68,.38],[.68,.26]],
+    // đuôi ư
+    [[.68,.36],[.74,.32],[.76,.37],[.74,.43]],
+  ]},
+  // ===== PHỤ ÂM =====
+  b: { word:'bò 🐄', strokes:[
+    // thân đứng
+    [[.32,.15],[.32,.33],[.32,.52],[.32,.68],[.32,.82]],
+    // bụng dưới
+    [[.32,.52],[.42,.50],[.55,.52],[.62,.60],[.62,.70],[.58,.78],[.46,.82],[.32,.82]],
+  ]},
+  c: { word:'cá 🐟', strokes:[
+    [[.72,.34],[.66,.24],[.58,.18],[.48,.17],[.37,.21],[.28,.31],[.24,.44],[.24,.57],[.28,.68],[.36,.76],[.48,.80],[.60,.78],[.70,.70]],
+  ]},
+  d: { word:'dê 🐐', strokes:[
+    // vòng tròn
+    [[.30,.42],[.34,.28],[.43,.20],[.54,.20],[.63,.26],[.68,.38],[.68,.52],[.63,.64],[.54,.72],[.43,.74],[.34,.70],[.30,.60],[.30,.42]],
+    // thân đứng bên phải
+    [[.68,.20],[.68,.38],[.68,.55],[.68,.70],[.68,.82]],
+  ]},
+  đ: { word:'đèn 💡', strokes:[
+    [[.30,.42],[.34,.28],[.43,.20],[.54,.20],[.63,.26],[.68,.38],[.68,.52],[.63,.64],[.54,.72],[.43,.74],[.34,.70],[.30,.60],[.30,.42]],
+    [[.68,.20],[.68,.38],[.68,.55],[.68,.70],[.68,.82]],
+    // gạch ngang chữ đ
+    [[.58,.36],[.68,.36],[.78,.36]],
+  ]},
+  g: { word:'gà 🐓', strokes:[
+    // vòng tròn
+    [[.68,.36],[.62,.24],[.52,.18],[.40,.19],[.30,.26],[.24,.38],[.24,.52],[.28,.64],[.37,.73],[.49,.78],[.60,.76],[.67,.66],[.68,.52],[.68,.36]],
+    // đuôi xuống và vòng ngược
+    [[.68,.36],[.68,.52],[.68,.68],[.68,.82],[.65,.90],[.58,.94],[.50,.92],[.44,.86]],
+  ]},
+  h: { word:'hoa 🌸', strokes:[
+    // thân trái đứng
+    [[.30,.15],[.30,.35],[.30,.52],[.30,.68],[.30,.82]],
+    // cánh phải
+    [[.30,.50],[.38,.42],[.47,.40],[.56,.42],[.63,.50],[.65,.60],[.65,.70],[.65,.82]],
+  ]},
+  k: { word:'kẹo 🍬', strokes:[
+    [[.33,.15],[.33,.35],[.33,.52],[.33,.68],[.33,.82]],
+    // nét trên-phải
+    [[.65,.35],[.57,.42],[.48,.50],[.40,.55],[.33,.52]],
+    // nét dưới-phải
+    [[.40,.55],[.48,.62],[.55,.68],[.62,.76],[.68,.82]],
+  ]},
+  l: { word:'lá 🍃', strokes:[
+    [[.50,.15],[.50,.33],[.50,.52],[.50,.68],[.50,.82]],
+  ]},
+  m: { word:'mèo 🐱', strokes:[
+    // thân trái
+    [[.22,.78],[.22,.58],[.22,.42],[.28,.32],[.36,.28],[.44,.30],[.48,.38],[.48,.52],[.48,.65],[.48,.78]],
+    // vòm phải
+    [[.48,.40],[.54,.30],[.62,.28],[.70,.32],[.74,.42],[.74,.55],[.74,.68],[.74,.78]],
+  ]},
+  n: { word:'nai 🦌', strokes:[
+    [[.26,.78],[.26,.58],[.26,.40],[.26,.28]],
+    [[.26,.40],[.32,.30],[.40,.26],[.50,.26],[.58,.30],[.64,.40],[.66,.52],[.66,.65],[.66,.78]],
+  ]},
+  p: { word:'pin 🔋', strokes:[
+    [[.33,.28],[.33,.48],[.33,.65],[.33,.82],[.33,.94]],
+    [[.33,.28],[.44,.24],[.56,.26],[.63,.34],[.63,.45],[.58,.54],[.46,.58],[.33,.58]],
+  ]},
+  q: { word:'quà 🎁', strokes:[
+    [[.30,.42],[.34,.28],[.43,.20],[.54,.20],[.63,.26],[.68,.38],[.68,.52],[.63,.64],[.54,.72],[.43,.74],[.34,.70],[.30,.60],[.30,.42]],
+    [[.68,.52],[.68,.68],[.68,.82],[.68,.94],[.72,.98]],
+  ]},
+  r: { word:'rùa 🐢', strokes:[
+    [[.33,.28],[.33,.48],[.33,.65],[.33,.82]],
+    [[.33,.38],[.42,.30],[.52,.28],[.60,.32],[.63,.42],[.58,.50],[.48,.54],[.36,.55]],
+  ]},
+  s: { word:'sao ⭐', strokes:[
+    [[.68,.30],[.60,.22],[.50,.20],[.40,.22],[.32,.30],[.28,.40],[.32,.50],[.42,.56],[.54,.60],[.62,.66],[.68,.75],[.64,.82],[.54,.86],[.42,.84],[.32,.78]],
+  ]},
+  t: { word:'tôm 🦐', strokes:[
+    [[.50,.18],[.50,.35],[.50,.55],[.50,.70],[.50,.82]],
+    [[.30,.30],[.40,.30],[.52,.30],[.62,.30],[.72,.30]],
+  ]},
+  v: { word:'voi 🐘', strokes:[
+    [[.25,.26],[.32,.42],[.40,.58],[.46,.70],[.50,.80],[.54,.70],[.60,.55],[.68,.38],[.75,.26]],
+  ]},
+  x: { word:'xe 🚗', strokes:[
+    [[.25,.26],[.36,.38],[.48,.52],[.60,.65],[.72,.78]],
+    [[.72,.26],[.62,.38],[.50,.52],[.38,.65],[.26,.78]],
+  ]},
+};
+
+// Letters list derived from LETTER_DATA — must come after definition
+const letters = Object.keys(LETTER_DATA);
+let currentLetterIdx = (state.letterIdx||0);
+
+let traceState = null;
+
+function renderTraceGame(box) {
+  const letter = letters[currentLetterIdx % letters.length];
+  const data = LETTER_DATA[letter] || LETTER_DATA['a'];
+
+  traceState = {
+    letter,
+    data,
+    currentStroke: 0,
+    strokeDone: [],
+    drawing: false,
+    drawnPoints: [],
+    mistakes: 0,
+    totalAccuracy: 0,
+  };
+
+  const numStrokes = data.strokes.length;
+  const strokeDots = Array.from({length: numStrokes}, (_,i) =>
+    `<div class="tsd ${i===0?'active':''}" id="tsd${i}"></div>`
+  ).join('');
+
+  box.innerHTML = `
+    <button class="game-close" onclick="closeGame()">✕</button>
+    <div class="game-title">✨ Tô chữ phép thuật</div>
+    <div class="trace-info-row">
+      <div class="trace-letter-badge">${letter.toUpperCase()}</div>
+      <div class="trace-accuracy-bar-wrap">
+        <div class="trace-accuracy-bar"><div class="trace-accuracy-fill" id="accFill"></div></div>
+        <div class="trace-accuracy-label" id="accLabel">Độ chính xác: 0%</div>
+      </div>
+      <div class="trace-word-hint">${data.word}</div>
+    </div>
+    <div class="trace-wrapper">
+      <div class="trace-canvas-wrap" id="traceWrap">
+        <canvas id="traceGuideCanvas"></canvas>
+        <canvas id="traceDrawCanvas"></canvas>
+      </div>
+    </div>
+    <div class="trace-stroke-dots">${strokeDots}</div>
+    <div class="trace-hint-text" id="traceHint">Bắt đầu từ chấm hồng, vẽ theo đường chấm — nét số 1 ✏️</div>
+    <div id="traceResult"></div>
+  `;
+
+  requestAnimationFrame(() => {
+    setupTraceCanvases();
+  });
+}
+
+function setupTraceCanvases() {
+  const wrap = document.getElementById('traceWrap');
+  if (!wrap) return;
+  const W = wrap.clientWidth;
+  const H = wrap.clientHeight || W;
+
+  ['traceGuideCanvas','traceDrawCanvas'].forEach(id => {
+    const c = document.getElementById(id);
+    if (c) { c.width = W; c.height = H; }
+  });
+
+  drawGuide(W, H);
+  bindTraceEvents(W, H);
+}
+
+function normToCanvas(nx, ny, W, H) {
+  return [nx * W, ny * H];
+}
+
+// ---- Catmull-Rom spline: render smooth curve through control points ----
+function catmullRomPath(ctx, points, tension) {
+  if (points.length < 2) return;
+  tension = tension ?? 0.5;
+  ctx.moveTo(points[0][0], points[0][1]);
+  if (points.length === 2) {
+    ctx.lineTo(points[1][0], points[1][1]);
+    return;
+  }
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(i - 1, 0)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(i + 2, points.length - 1)];
+    const cp1x = p1[0] + (p2[0] - p0[0]) * tension / 3;
+    const cp1y = p1[1] + (p2[1] - p0[1]) * tension / 3;
+    const cp2x = p2[0] - (p3[0] - p1[0]) * tension / 3;
+    const cp2y = p2[1] - (p3[1] - p1[1]) * tension / 3;
+    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2[0], p2[1]);
+  }
+}
+
+// ---- Smooth live drawing: average nearby points ----
+function smoothPoints(pts, radius) {
+  if (pts.length < 3) return pts;
+  radius = radius || 2;
+  return pts.map((p, i) => {
+    let sx = 0, sy = 0, n = 0;
+    for (let j = Math.max(0, i - radius); j <= Math.min(pts.length - 1, i + radius); j++) {
+      sx += pts[j][0]; sy += pts[j][1]; n++;
+    }
+    return [sx/n, sy/n];
+  });
+}
+
+function drawGuide(W, H) {
+  const gc = document.getElementById('traceGuideCanvas');
+  if (!gc) return;
+  const ctx = gc.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const { data, currentStroke, strokeDone } = traceState;
+
+  // Lined paper background
+  ctx.strokeStyle = '#F5EDE0';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  [0.25, 0.5, 0.75].forEach(t => {
+    ctx.beginPath(); ctx.moveTo(t*W, 0); ctx.lineTo(t*W, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, t*H); ctx.lineTo(W, t*H); ctx.stroke();
+  });
+  // baseline
+  ctx.strokeStyle = '#F0D8C8';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0, H*0.82); ctx.lineTo(W, H*0.82); ctx.stroke();
+  ctx.setLineDash([]);
+
+  data.strokes.forEach((stroke, si) => {
+    const isDone = strokeDone[si];
+    const isCurrent = si === currentStroke;
+    const pts = stroke.map(([nx,ny]) => normToCanvas(nx, ny, W, H));
+
+    // Wide ghost fill (very soft)
+    ctx.beginPath();
+    catmullRomPath(ctx, pts, 0.4);
+    ctx.strokeStyle = isDone ? 'rgba(76,175,80,0.18)' : isCurrent ? 'rgba(233,30,140,0.18)' : 'rgba(180,140,110,0.13)';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Dotted center guide
+    ctx.beginPath();
+    catmullRomPath(ctx, pts, 0.4);
+    ctx.strokeStyle = isDone ? 'rgba(76,175,80,0.55)' : isCurrent ? 'rgba(233,30,140,0.75)' : 'rgba(180,140,110,0.35)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Start circle (pulsing for current)
+    const [sx, sy] = pts[0];
+    if (isCurrent) {
+      // outer ring
+      ctx.beginPath();
+      ctx.arc(sx, sy, 11, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(233,30,140,0.3)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(sx, sy, isCurrent ? 7 : 5, 0, Math.PI*2);
+    ctx.fillStyle = isCurrent ? '#E91E8C' : isDone ? '#4CAF50' : '#CCC';
+    ctx.fill();
+    // Number label
+    if (!isDone) {
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${isCurrent ? 9 : 7}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(si+1, sx, sy);
+    }
+
+    // Direction arrow along path
+    if (isCurrent && pts.length >= 2) {
+      const mid = Math.floor(pts.length * 0.35);
+      const [ax, ay] = pts[mid];
+      const [bx, by] = pts[Math.min(mid+1, pts.length-1)];
+      const angle = Math.atan2(by-ay, bx-ax);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(angle);
+      ctx.fillStyle = 'rgba(233,30,140,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(12, 0); ctx.lineTo(-3, -5); ctx.lineTo(-3, 5);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // End dot
+    const [ex, ey] = pts[pts.length-1];
+    if (!isDone) {
+      ctx.beginPath();
+      ctx.arc(ex, ey, 5, 0, Math.PI*2);
+      ctx.fillStyle = '#F48FCA';
+      ctx.fill();
+    }
+  });
+}
+
+function bindTraceEvents(W, H) {
+  const dc = document.getElementById('traceDrawCanvas');
+  if (!dc) return;
+
+  // Replace with a fresh clone to wipe old listeners
+  const newDc = dc.cloneNode(false);
+  newDc.id = 'traceDrawCanvas';
+  newDc.width = W;
+  newDc.height = H;
+  dc.parentNode.replaceChild(newDc, dc);
+
+  // Incremental drawing context — persists across moves
+  const drawCtx = newDc.getContext('2d');
+  // We keep a separate offscreen canvas for the glow layer so we
+  // can composite glow + ink without clearing on every frame
+  const inkCanvas = document.createElement('canvas');
+  inkCanvas.width = W; inkCanvas.height = H;
+  const inkCtx = inkCanvas.getContext('2d');
+
+  // Smoothed cursor position (exponential moving average)
+  let smoothX = 0, smoothY = 0;
+  let prevX = 0,   prevY = 0;
+  let lastMidX = 0, lastMidY = 0;
+  const ALPHA = 0.35; // smoothing factor — lower = smoother but more lag
+
+  function getPos(e) {
+    const r = newDc.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return [
+      (src.clientX - r.left) * (W / r.width),
+      (src.clientY - r.top)  * (H / r.height)
+    ];
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    if (!traceState || traceState.currentStroke >= traceState.data.strokes.length) return;
+    traceState.drawing = true;
+    traceState.drawnPoints = [];
+    const [x, y] = getPos(e);
+    smoothX = x; smoothY = y;
+    prevX = x;   prevY = y;
+    lastMidX = x; lastMidY = y;
+    traceState.drawnPoints.push([x, y]);
+
+    // Clear ink canvas for new stroke
+    inkCtx.clearRect(0, 0, W, H);
+    drawCtx.clearRect(0, 0, W, H);
+  }
+
+  function moveDraw(e) {
+    e.preventDefault();
+    if (!traceState || !traceState.drawing) return;
+    const [rawX, rawY] = getPos(e);
+
+    // EMA smoothing on raw input
+    smoothX = ALPHA * rawX + (1 - ALPHA) * smoothX;
+    smoothY = ALPHA * rawY + (1 - ALPHA) * smoothY;
+
+    const last = traceState.drawnPoints[traceState.drawnPoints.length - 1];
+    const dist = Math.hypot(smoothX - last[0], smoothY - last[1]);
+    if (dist < 1.5) return; // ignore tiny jitter
+
+    traceState.drawnPoints.push([smoothX, smoothY]);
+
+    const pts = traceState.drawnPoints;
+    const n = pts.length;
+
+    // Need at least 2 points to draw
+    if (n < 2) return;
+
+    // Current and previous midpoints for smooth join
+    const curX = pts[n-1][0], curY = pts[n-1][1];
+    const midX = (prevX + curX) / 2;
+    const midY = (prevY + curY) / 2;
+
+    // Draw ink segment: quadratic bezier from lastMid → prevPoint → curMid
+    inkCtx.beginPath();
+    inkCtx.moveTo(lastMidX, lastMidY);
+    inkCtx.quadraticCurveTo(prevX, prevY, midX, midY);
+
+    // Velocity-based width: faster = thinner
+    const speed = dist;
+    const w = Math.max(3, Math.min(9, 9 - speed * 0.06));
+    inkCtx.strokeStyle = '#E91E8C';
+    inkCtx.lineWidth = w;
+    inkCtx.lineCap = 'round';
+    inkCtx.lineJoin = 'round';
+    inkCtx.stroke();
+
+    lastMidX = midX; lastMidY = midY;
+    prevX = curX;    prevY = curY;
+
+    // Composite: clear display, draw glow then ink on top
+    drawCtx.clearRect(0, 0, W, H);
+
+    // Soft glow pass (blur trick using shadow)
+    drawCtx.save();
+    drawCtx.shadowColor = 'rgba(233,30,140,0.45)';
+    drawCtx.shadowBlur = 10;
+    drawCtx.drawImage(inkCanvas, 0, 0);
+    drawCtx.restore();
+
+    // Sharp ink pass
+    drawCtx.drawImage(inkCanvas, 0, 0);
+  }
+
+  function endDraw(e) {
+    if (!traceState || !traceState.drawing) return;
+    e.preventDefault();
+    traceState.drawing = false;
+    if (traceState.drawnPoints.length < 6) return;
+    evaluateStroke(W, H);
+  }
+
+  newDc.addEventListener('mousedown',  startDraw);
+  newDc.addEventListener('mousemove',  moveDraw);
+  newDc.addEventListener('mouseup',    endDraw);
+  newDc.addEventListener('touchstart', startDraw, {passive: false});
+  newDc.addEventListener('touchmove',  moveDraw,  {passive: false});
+  newDc.addEventListener('touchend',   endDraw,   {passive: false});
+}
+
+// Full redraw of all completed strokes (called after success/failure flash)
+function redrawUserStroke(W, H, final) {
+  const dc = document.getElementById('traceDrawCanvas');
+  if (!dc) return;
+  const ctx = dc.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const pts = traceState.drawnPoints;
+  if (pts.length < 2) return;
+
+  const color = final ? '#4CAF50' : '#E74C3C';
+  const glow  = final ? 'rgba(76,175,80,0.35)' : 'rgba(231,76,60,0.25)';
+
+  // Build smooth path via midpoint method
+  ctx.save();
+  ctx.shadowColor = glow.replace('0.35','0.5').replace('0.25','0.4');
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i+1][0]) / 2;
+    const my = (pts[i][1] + pts[i+1][1]) / 2;
+    ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+  }
+  ctx.lineTo(pts[pts.length-1][0], pts[pts.length-1][1]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function evaluateStroke(W, H) {
+  const { data, currentStroke, drawnPoints } = traceState;
+  const ideal = data.strokes[currentStroke];
+  const idealCanvas = ideal.map(([nx,ny]) => normToCanvas(nx, ny, W, H));
+
+  // Check start proximity
+  const [sx, sy] = idealCanvas[0];
+  const [dx, dy] = drawnPoints[0];
+  const startDist = Math.hypot(dx-sx, dy-sy);
+  if (startDist > W * 0.24) {
+    onStrokeMistake('Bắt đầu từ chấm hồng nhé! 🎯');
+    return;
+  }
+
+  // Resample both paths to equal length for comparison
+  const N = 30;
+  const drawnSamp  = resamplePath(drawnPoints, N);
+  const idealSamp  = resamplePath(idealCanvas, N);
+
+  // Normalize scale: translate to centroid, scale by bounding box
+  const [drawnNorm, drawnScale] = normalizePath(drawnSamp);
+  const [idealNorm, idealScale] = normalizePath(idealSamp);
+
+  // Average point-to-point distance after alignment
+  let totalDist = 0;
+  for (let i = 0; i < N; i++) {
+    totalDist += Math.hypot(drawnNorm[i][0]-idealNorm[i][0], drawnNorm[i][1]-idealNorm[i][1]);
+  }
+  const avgDist = totalDist / N;
+
+  // Scale-based tolerance (max avg normalized dist = 0.35 to pass)
+  const accuracy = Math.max(0, Math.min(100, Math.round((1 - avgDist / 0.40) * 100)));
+
+  if (accuracy < 40) {
+    onStrokeMistake(`Nét chưa đúng! Thử vẽ theo đường chấm nhé 😊 (${accuracy}%)`);
+    return;
+  }
+  onStrokeSuccess(accuracy, W, H);
+}
+
+// Resample a polyline to n equally-spaced points
+function resamplePath(pts, n) {
+  if (pts.length <= 1) return pts;
+  // Compute cumulative arc length
+  const dists = [0];
+  for (let i = 1; i < pts.length; i++) {
+    dists.push(dists[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+  }
+  const total = dists[dists.length-1];
+  if (total === 0) return pts.slice(0, n).concat(Array(Math.max(0,n-pts.length)).fill(pts[pts.length-1]));
+
+  const result = [];
+  for (let i = 0; i < n; i++) {
+    const target = (i / (n-1)) * total;
+    let lo = 0, hi = dists.length - 1;
+    while (lo < hi - 1) {
+      const mid = (lo+hi)>>1;
+      dists[mid] <= target ? lo=mid : hi=mid;
+    }
+    const t = (target - dists[lo]) / Math.max(1e-9, dists[hi] - dists[lo]);
+    result.push([
+      pts[lo][0] + t*(pts[hi][0]-pts[lo][0]),
+      pts[lo][1] + t*(pts[hi][1]-pts[lo][1]),
+    ]);
+  }
+  return result;
+}
+
+// Translate to centroid + scale to unit bounding box
+function normalizePath(pts) {
+  let cx=0, cy=0;
+  pts.forEach(([x,y])=>{cx+=x;cy+=y;});
+  cx/=pts.length; cy/=pts.length;
+  let maxD = 0;
+  pts.forEach(([x,y])=>{ maxD = Math.max(maxD, Math.hypot(x-cx,y-cy)); });
+  if (maxD < 1) maxD = 1;
+  return [pts.map(([x,y])=>[(x-cx)/maxD,(y-cy)/maxD]), maxD];
+}
+
+function samplePoints(pts, n) {
+  if (pts.length <= n) return pts;
+  const result = [];
+  for (let i = 0; i < n; i++) {
+    result.push(pts[Math.floor(i * (pts.length-1) / (n-1))]);
+  }
+  return result;
+}
+
+function onStrokeMistake(msg) {
+  traceState.mistakes++;
+  const hint = document.getElementById('traceHint');
+  if (hint) {
+    hint.textContent = msg;
+    hint.classList.add('wrong');
+    setTimeout(() => hint.classList.remove('wrong'), 800);
+  }
+
+  // Flash red
+  const dc = document.getElementById('traceDrawCanvas');
+  if (dc) {
+    const ctx = dc.getContext('2d');
+    const W = dc.width, H = dc.height;
+    const pts = smoothPoints(traceState.drawnPoints, 3);
+    if (pts.length >= 2) {
+      ctx.clearRect(0,0,W,H);
+      ctx.beginPath();
+      catmullRomPath(ctx, pts, 0.5);
+      ctx.strokeStyle = '#E74C3C';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.beginPath();
+      catmullRomPath(ctx, pts, 0.5);
+      ctx.strokeStyle = 'rgba(231,76,60,0.2)';
+      ctx.lineWidth = 16;
+      ctx.stroke();
+    }
+    setTimeout(() => ctx.clearRect(0,0,W,H), 800);
+  }
+
+  const dot = document.getElementById('tsd' + traceState.currentStroke);
+  if (dot) { dot.classList.add('error'); setTimeout(() => dot.classList.remove('error'), 800); }
+}
+
+function onStrokeSuccess(accuracy, W, H) {
+  const { currentStroke, data } = traceState;
+  traceState.strokeDone[currentStroke] = true;
+  traceState.totalAccuracy = Math.round(
+    (traceState.totalAccuracy * currentStroke + accuracy) / (currentStroke + 1)
+  );
+
+  // Green stroke
+  redrawUserStroke(W, H, true);
+
+  const dot = document.getElementById('tsd' + currentStroke);
+  if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+
+  const acc = traceState.totalAccuracy;
+  const fill  = document.getElementById('accFill');
+  const label = document.getElementById('accLabel');
+  if (fill)  { fill.style.width = acc + '%'; fill.style.background = acc>=80?'#4CAF50':acc>=60?'#FF9800':'#E74C3C'; }
+  if (label) label.textContent = `Độ chính xác: ${acc}%`;
+
+  traceState.currentStroke++;
+  const nextStroke = traceState.currentStroke;
+
+  if (nextStroke >= data.strokes.length) {
+    const hint = document.getElementById('traceHint');
+    if (hint) hint.textContent = '🎉 Tuyệt vời! Chữ hoàn chỉnh!';
+
+    setTimeout(() => {
+      const dc = document.getElementById('traceDrawCanvas');
+      if (dc) {
+        const ctx = dc.getContext('2d');
+        ctx.clearRect(0,0,W,H);
+        ctx.font = `${W*0.48}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🥕', W/2, H/2);
+      }
+
+      const stars = acc >= 85 ? 3 : acc >= 65 ? 2 : 1;
+      const earnedStars = stars * 4;
+      state.acorns++;
+      state.stars += earnedStars;
+      updateUI();
+      confetti();
+      currentLetterIdx++;
+
+      setTimeout(() => {
+        const res = document.getElementById('traceResult');
+        if (res) res.innerHTML = `
+          <div class="stars-earned">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+          <div class="reward-text">Chính xác ${acc}% · +${earnedStars}⭐ · +1 🥕</div>
+          <button class="game-btn" onclick="renderTraceGame(document.getElementById('gameBox'))">Tô chữ tiếp →</button>
+          <button class="game-btn secondary" style="margin-top:6px" onclick="closeGame()">Đóng</button>
+        `;
+      }, 700);
+    }, 600);
+
+  } else {
+    const nextDot = document.getElementById('tsd' + nextStroke);
+    if (nextDot) nextDot.classList.add('active');
+    const hint = document.getElementById('traceHint');
+    if (hint) hint.textContent = `Giỏi lắm! Tiếp tục nét số ${nextStroke+1} 👍`;
+
+    setTimeout(() => {
+      const dc = document.getElementById('traceDrawCanvas');
+      if (dc) { const ctx = dc.getContext('2d'); ctx.clearRect(0,0,W,H); }
+      drawGuide(W, H);
+    }, 600);
+  }
+}
+
+// --- BALLOON ---
+const vans = ['ong','bong','cong','eo','ai','lan','trống','tong','gong'];
+let balloonInterval, balloonScore = 0, balloonMiss = 0;
+function renderBalloonGame(box) {
+  balloonScore = 0; balloonMiss = 0;
+  if (balloonInterval) clearInterval(balloonInterval);
+  box.innerHTML = `
+    <button class="game-close" onclick="closeGame();clearInterval(balloonInterval)">✕</button>
+    <div class="game-title">🎈 Bóng vần</div>
+    <div class="game-desc">Tap bóng có vần <b>"ong"</b>! Còn: <span id="heartCount">❤️❤️❤️</span></div>
+    <div class="balloon-game" id="balloonArea"></div>
+    <div style="text-align:center;font-weight:700;color:var(--soc-orange)">Điểm: <span id="ballScore">0</span></div>
+    <div id="ballResult"></div>
+  `;
+  spawnBalloons();
+}
+function spawnBalloons() {
+  const area = document.getElementById('balloonArea');
+  if (!area) return;
+  let count = 0;
+  balloonInterval = setInterval(() => {
+    if (!document.getElementById('balloonArea') || count >= 12) {
+      clearInterval(balloonInterval);
+      endBalloon();
+      return;
+    }
+    count++;
+    const van = vans[Math.floor(Math.random() * vans.length)];
+    const isTarget = ['ong','bong','cong','trống','tong','gong'].includes(van);
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.textContent = van;
+    b.style.left = (10 + Math.random() * 70) + '%';
+    b.style.color = isTarget ? '#E74C3C' : '#2196F3';
+    b.style.fontWeight = '700';
+    b.style.fontSize = '1rem';
+    b.dataset.target = isTarget ? '1' : '0';
+    b.onclick = () => {
+      if (b.dataset.target === '1') {
+        balloonScore++;
+        document.getElementById('ballScore').textContent = balloonScore;
+        b.style.transform = 'scale(2)';
+        b.style.opacity = '0';
+        setTimeout(() => b.remove(), 300);
+      } else {
+        balloonMiss++;
+        const hearts = Math.max(0, 3 - balloonMiss);
+        const hEl = document.getElementById('heartCount');
+        if (hEl) hEl.textContent = '❤️'.repeat(hearts) + '🖤'.repeat(3-hearts);
+        if (balloonMiss >= 3) { clearInterval(balloonInterval); setTimeout(endBalloon, 200); }
+      }
+    };
+    area.appendChild(b);
+    setTimeout(() => b.remove(), 5500);
+  }, 1600);
+}
+function endBalloon() {
+  clearInterval(balloonInterval);
+  const stars = balloonScore >= 7 ? 3 : balloonScore >= 4 ? 2 : 1;
+  const earned = balloonScore * 2;
+  state.stars += earned;
+  updateUI();
+  if (stars === 3) confetti();
+  const res = document.getElementById('ballResult');
+  if (res) res.innerHTML = `
+    <div class="stars-earned">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+    <div class="reward-text">Bóng đúng: ${balloonScore} · +${earned} sao!</div>
+    <button class="game-btn" onclick="renderBalloonGame(document.getElementById('gameBox'))">🔄 Chơi lại</button>
+    <button class="game-btn secondary" style="margin-top:6px" onclick="closeGame()">Đóng</button>
+  `;
+}
+
+// --- LISTEN ---
+const sounds = [
+  {emoji:'🐓',label:'Gà gáy',options:['🐓 Gà','🐄 Bò','🐟 Cá','🌧️ Mưa'],correct:0},
+  {emoji:'🌧️',label:'Mưa rơi',options:['🐝 Ong','🌧️ Mưa','🔔 Chuông','🚂 Tàu'],correct:1},
+  {emoji:'🚂',label:'Tàu hoả',options:['🐶 Chó','🐸 Ếch','🚂 Tàu','🌊 Sóng'],correct:2},
+];
+let listenIdx = 0, listenScore = 0;
+function renderListenGame(box) {
+  listenIdx = 0; listenScore = 0;
+  renderListenQ(box);
+}
+function renderListenQ(box) {
+  if (listenIdx >= sounds.length) { endListen(box); return; }
+  const s = sounds[listenIdx];
+  box.innerHTML = `
+    <button class="game-close" onclick="closeGame()">✕</button>
+    <div class="game-title">👂 Nghe và đoán</div>
+    <div class="game-desc">Câu ${listenIdx+1}/${sounds.length} — Đây là tiếng gì?</div>
+    <div style="text-align:center;font-size:4rem;margin:16px 0;cursor:pointer" onclick="this.textContent='${s.emoji}';this.style.animation='bounce 0.5s'">${s.emoji}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${s.options.map((o,i) => `<button class="game-btn secondary" style="padding:12px" onclick="answerListen(${i},${s.correct},this)">${o}</button>`).join('')}
+    </div>
+    <div id="listenFeedback" style="text-align:center;margin-top:12px;font-size:1.5rem"></div>
+  `;
+}
+function answerListen(chosen, correct, btn) {
+  document.querySelectorAll('#gameBox .game-btn').forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.style.background = 'var(--soc-green)';
+    btn.style.color = 'white';
+    document.getElementById('listenFeedback').textContent = '🎉 Đúng rồi!';
+    listenScore++;
+    confetti();
+  } else {
+    btn.style.background = 'var(--soc-red)';
+    btn.style.color = 'white';
+    document.getElementById('listenFeedback').textContent = '😄 Thử lại lần sau nhé!';
+  }
+  setTimeout(() => { listenIdx++; renderListenQ(document.getElementById('gameBox')); }, 1000);
+}
+function endListen(box) {
+  const stars = listenScore >= 3 ? 3 : listenScore >= 2 ? 2 : 1;
+  const earned = stars * 4;
+  state.stars += earned;
+  updateUI();
+  if (stars === 3) confetti();
+  box.innerHTML = `
+    <button class="game-close" onclick="closeGame()">✕</button>
+    <div class="game-title">👂 Kết quả</div>
+    <div class="stars-earned">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+    <div class="reward-text">Đúng ${listenScore}/${sounds.length} · +${earned} sao!</div>
+    <button class="game-btn" onclick="renderListenGame(document.getElementById('gameBox'))">🔄 Chơi lại</button>
+    <button class="game-btn secondary" style="margin-top:6px" onclick="closeGame()">Đóng</button>
+  `;
+}
+
+
+// ============================================================
+// --- MATCH GAME (nối hình ảnh ↔ từ) ---
+// ============================================================
+// Helper: build Unsplash URL with seed for consistent image per word
+// ── SVG illustrations for match game ──
+// Each pair has: word (tiếng Việt) + svg (inline SVG string)
+const MATCH_TOPICS = {
+  animals: {
+    label: '🐾 Động vật', icon: '🐾',
+    pairs: [
+      { word:'thỏ', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF0F8"/>
+        <!-- ears -->
+        <ellipse cx="28" cy="22" rx="7" ry="14" fill="#FFCCE8"/><ellipse cx="28" cy="22" rx="4" ry="10" fill="#FFB0D8"/>
+        <ellipse cx="52" cy="22" rx="7" ry="14" fill="#FFCCE8"/><ellipse cx="52" cy="22" rx="4" ry="10" fill="#FFB0D8"/>
+        <!-- body -->
+        <ellipse cx="40" cy="54" rx="20" ry="16" fill="#FFCCE8"/>
+        <!-- head -->
+        <circle cx="40" cy="36" r="16" fill="#FFCCE8"/>
+        <!-- eyes -->
+        <circle cx="34" cy="33" r="3" fill="white"/><circle cx="34" cy="33" r="1.8" fill="#222"/>
+        <circle cx="46" cy="33" r="3" fill="white"/><circle cx="46" cy="33" r="1.8" fill="#222"/>
+        <!-- nose -->
+        <ellipse cx="40" cy="39" rx="3" ry="2" fill="#FF80B0"/>
+        <!-- mouth -->
+        <path d="M37 41 Q40 44 43 41" stroke="#FF80B0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- cheeks -->
+        <circle cx="31" cy="39" r="4" fill="#FFB0C8" opacity="0.5"/>
+        <circle cx="49" cy="39" r="4" fill="#FFB0C8" opacity="0.5"/>
+      </svg>` },
+
+      { word:'mèo', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8E8"/>
+        <!-- ears -->
+        <polygon points="20,32 26,16 34,30" fill="#F4A830"/>
+        <polygon points="23,30 27,20 32,30" fill="#FFC870"/>
+        <polygon points="46,30 54,16 60,32" fill="#F4A830"/>
+        <polygon points="48,30 53,20 57,30" fill="#FFC870"/>
+        <!-- body -->
+        <ellipse cx="40" cy="56" rx="18" ry="14" fill="#F4A830"/>
+        <!-- head -->
+        <circle cx="40" cy="37" r="17" fill="#F4A830"/>
+        <!-- face markings -->
+        <path d="M32 34 Q33 31 34 34" stroke="#D4881A" stroke-width="1.2" fill="none"/>
+        <path d="M46 34 Q47 31 48 34" stroke="#D4881A" stroke-width="1.2" fill="none"/>
+        <!-- eyes -->
+        <ellipse cx="33" cy="35" rx="3.5" ry="4" fill="#68DD44"/>
+        <ellipse cx="33" cy="35" rx="1.5" ry="3.5" fill="#111"/>
+        <ellipse cx="47" cy="35" rx="3.5" ry="4" fill="#68DD44"/>
+        <ellipse cx="47" cy="35" rx="1.5" ry="3.5" fill="#111"/>
+        <!-- nose -->
+        <polygon points="40,41 37,43 43,43" fill="#FF8090"/>
+        <!-- whiskers -->
+        <line x1="22" y1="40" x2="36" y2="41" stroke="#8B6020" stroke-width="1"/>
+        <line x1="22" y1="43" x2="36" y2="43" stroke="#8B6020" stroke-width="1"/>
+        <line x1="44" y1="41" x2="58" y2="40" stroke="#8B6020" stroke-width="1"/>
+        <line x1="44" y1="43" x2="58" y2="43" stroke="#8B6020" stroke-width="1"/>
+        <!-- tail -->
+        <path d="M56 62 Q70 55 68 44" stroke="#F4A830" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'chó', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- ears -->
+        <ellipse cx="25" cy="30" rx="9" ry="12" fill="#C8A060" transform="rotate(-15 25 30)"/>
+        <ellipse cx="55" cy="30" rx="9" ry="12" fill="#C8A060" transform="rotate(15 55 30)"/>
+        <!-- head -->
+        <circle cx="40" cy="36" r="18" fill="#D4A870"/>
+        <!-- snout -->
+        <ellipse cx="40" cy="43" rx="10" ry="7" fill="#C49060"/>
+        <!-- eyes -->
+        <circle cx="33" cy="32" r="4" fill="white"/><circle cx="33" cy="32" r="2.5" fill="#3A2010"/>
+        <circle cx="47" cy="32" r="4" fill="white"/><circle cx="47" cy="32" r="2.5" fill="#3A2010"/>
+        <circle cx="34" cy="31" r="1" fill="white" opacity="0.7"/>
+        <circle cx="48" cy="31" r="1" fill="white" opacity="0.7"/>
+        <!-- nose -->
+        <ellipse cx="40" cy="41" rx="4" ry="3" fill="#3A2010"/>
+        <ellipse cx="39" cy="40" rx="1.5" ry="1" fill="white" opacity="0.4"/>
+        <!-- mouth -->
+        <path d="M36 45 Q40 49 44 45" stroke="#3A2010" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- body -->
+        <ellipse cx="40" cy="62" rx="17" ry="12" fill="#D4A870"/>
+        <!-- tail -->
+        <path d="M56 58 Q68 50 65 40" stroke="#D4A870" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'voi', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0F4FF"/>
+        <!-- ears -->
+        <ellipse cx="18" cy="38" rx="12" ry="16" fill="#9BA8C0"/>
+        <ellipse cx="62" cy="38" rx="12" ry="16" fill="#9BA8C0"/>
+        <ellipse cx="18" cy="38" rx="8" ry="12" fill="#B0BCDA" opacity="0.6"/>
+        <!-- body -->
+        <ellipse cx="40" cy="58" rx="22" ry="15" fill="#8090B0"/>
+        <!-- head -->
+        <circle cx="40" cy="36" r="20" fill="#8090B0"/>
+        <!-- trunk -->
+        <path d="M33 50 Q28 58 30 66 Q32 70 36 68 Q38 60 40 54" stroke="#8090B0" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <!-- eyes -->
+        <circle cx="32" cy="32" r="3.5" fill="white"/><circle cx="32" cy="32" r="2" fill="#222"/>
+        <circle cx="48" cy="32" r="3.5" fill="white"/><circle cx="48" cy="32" r="2" fill="#222"/>
+        <!-- tusks -->
+        <path d="M34 50 Q26 54 22 62" stroke="#FFFAE0" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'ếch', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0FFF4"/>
+        <!-- body -->
+        <ellipse cx="40" cy="52" rx="22" ry="17" fill="#4CAF50"/>
+        <!-- head -->
+        <circle cx="40" cy="34" r="18" fill="#4CAF50"/>
+        <!-- eye bumps -->
+        <circle cx="28" cy="24" r="8" fill="#4CAF50"/>
+        <circle cx="52" cy="24" r="8" fill="#4CAF50"/>
+        <!-- eyes -->
+        <circle cx="28" cy="24" r="6" fill="white"/><circle cx="28" cy="24" r="4" fill="#2E7D32"/>
+        <circle cx="28" cy="24" r="2.5" fill="#111"/>
+        <circle cx="52" cy="24" r="6" fill="white"/><circle cx="52" cy="24" r="4" fill="#2E7D32"/>
+        <circle cx="52" cy="24" r="2.5" fill="#111"/>
+        <!-- smile -->
+        <path d="M28 42 Q40 50 52 42" stroke="#2E7D32" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- legs -->
+        <path d="M20 60 Q10 58 8 68" stroke="#388E3C" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M60 60 Q70 58 72 68" stroke="#388E3C" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <!-- belly -->
+        <ellipse cx="40" cy="53" rx="14" ry="10" fill="#A5D6A7" opacity="0.5"/>
+      </svg>` },
+
+      { word:'ong', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFFFF0"/>
+        <!-- wings -->
+        <ellipse cx="26" cy="28" rx="14" ry="8" fill="#B3E5FC" opacity="0.8"/>
+        <ellipse cx="54" cy="28" rx="14" ry="8" fill="#B3E5FC" opacity="0.8"/>
+        <!-- body -->
+        <ellipse cx="40" cy="50" rx="14" ry="18" fill="#FDD835"/>
+        <!-- stripes -->
+        <rect x="27" y="46" width="26" height="5" rx="2" fill="#333"/>
+        <rect x="27" y="55" width="26" height="5" rx="2" fill="#333"/>
+        <!-- head -->
+        <circle cx="40" cy="28" r="12" fill="#FDD835"/>
+        <!-- eyes -->
+        <circle cx="35" cy="26" r="3" fill="white"/><circle cx="35" cy="26" r="1.8" fill="#111"/>
+        <circle cx="45" cy="26" r="3" fill="white"/><circle cx="45" cy="26" r="1.8" fill="#111"/>
+        <!-- smile -->
+        <path d="M35 33 Q40 37 45 33" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- antenna -->
+        <line x1="36" y1="17" x2="32" y2="10" stroke="#555" stroke-width="1.5"/>
+        <circle cx="32" cy="10" r="2" fill="#555"/>
+        <line x1="44" y1="17" x2="48" y2="10" stroke="#555" stroke-width="1.5"/>
+        <circle cx="48" cy="10" r="2" fill="#555"/>
+        <!-- stinger -->
+        <path d="M40 67 L38 74 L40 72 L42 74 Z" fill="#555"/>
+      </svg>` },
+
+      { word:'cáo', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF4E8"/>
+        <!-- ears -->
+        <polygon points="22,32 28,10 38,30" fill="#E8641A"/>
+        <polygon points="25,29 29,15 36,29" fill="#FFF0E0"/>
+        <polygon points="42,30 52,10 58,32" fill="#E8641A"/>
+        <polygon points="44,29 52,15 55,29" fill="#FFF0E0"/>
+        <!-- body -->
+        <ellipse cx="40" cy="58" rx="19" ry="14" fill="#E8641A"/>
+        <!-- head -->
+        <circle cx="40" cy="37" r="17" fill="#E8641A"/>
+        <!-- white face -->
+        <ellipse cx="40" cy="44" rx="10" ry="8" fill="#FFF0E0"/>
+        <!-- eyes -->
+        <circle cx="33" cy="33" r="3.5" fill="white"/><circle cx="33" cy="33" r="2" fill="#2A1800"/>
+        <circle cx="47" cy="33" r="3.5" fill="white"/><circle cx="47" cy="33" r="2" fill="#2A1800"/>
+        <circle cx="34" cy="32" r="1" fill="white" opacity="0.7"/>
+        <!-- nose -->
+        <ellipse cx="40" cy="41" rx="3.5" ry="2.5" fill="#2A1800"/>
+        <!-- tail -->
+        <path d="M58 62 Q74 54 72 40" stroke="#E8641A" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M68 42 Q73 35 70 30" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'rùa', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0FFF0"/>
+        <!-- legs -->
+        <ellipse cx="22" cy="58" rx="8" ry="6" fill="#558B2F" transform="rotate(-20 22 58)"/>
+        <ellipse cx="58" cy="58" rx="8" ry="6" fill="#558B2F" transform="rotate(20 58 58)"/>
+        <ellipse cx="20" cy="44" rx="8" ry="6" fill="#558B2F" transform="rotate(-30 20 44)"/>
+        <ellipse cx="60" cy="44" rx="8" ry="6" fill="#558B2F" transform="rotate(30 60 44)"/>
+        <!-- shell shadow -->
+        <ellipse cx="40" cy="52" rx="24" ry="18" fill="#33691E"/>
+        <!-- shell -->
+        <ellipse cx="40" cy="50" rx="23" ry="17" fill="#558B2F"/>
+        <!-- shell pattern -->
+        <polygon points="40,36 50,42 48,54 32,54 30,42" fill="#33691E" opacity="0.5"/>
+        <polygon points="40,36 52,40 54,52 40,56 26,52 28,40" fill="none" stroke="#33691E" stroke-width="1.5"/>
+        <line x1="40" y1="36" x2="40" y2="56" stroke="#33691E" stroke-width="1" opacity="0.5"/>
+        <line x1="28" y1="40" x2="52" y2="40" stroke="#33691E" stroke-width="1" opacity="0.5"/>
+        <!-- head -->
+        <ellipse cx="40" cy="30" rx="10" ry="9" fill="#558B2F"/>
+        <!-- eyes -->
+        <circle cx="36" cy="28" r="2.5" fill="white"/><circle cx="36" cy="28" r="1.5" fill="#1B3A00"/>
+        <circle cx="44" cy="28" r="2.5" fill="white"/><circle cx="44" cy="28" r="1.5" fill="#1B3A00"/>
+        <!-- smile -->
+        <path d="M35 33 Q40 36 45 33" stroke="#1B3A00" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- tail -->
+        <path d="M40 65 Q42 72 40 75" stroke="#558B2F" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'hươu', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- antlers -->
+        <path d="M28 20 L22 8 M22 8 L16 4 M22 8 L18 14" stroke="#8B5E20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M52 20 L58 8 M58 8 L64 4 M58 8 L62 14" stroke="#8B5E20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- body -->
+        <ellipse cx="40" cy="58" rx="18" ry="14" fill="#C8904A"/>
+        <!-- neck -->
+        <rect x="34" y="38" width="12" height="16" rx="6" fill="#C8904A"/>
+        <!-- head -->
+        <ellipse cx="40" cy="30" rx="13" ry="14" fill="#C8904A"/>
+        <!-- snout -->
+        <ellipse cx="40" cy="40" rx="7" ry="5" fill="#B07030"/>
+        <!-- eyes -->
+        <circle cx="33" cy="27" r="3.5" fill="white"/><circle cx="33" cy="27" r="2" fill="#2A1800"/>
+        <circle cx="47" cy="27" r="3.5" fill="white"/><circle cx="47" cy="27" r="2" fill="#2A1800"/>
+        <!-- nose -->
+        <ellipse cx="40" cy="38" rx="3" ry="2" fill="#3A2010"/>
+        <!-- spots -->
+        <circle cx="48" cy="55" r="3" fill="#E8A870" opacity="0.6"/>
+        <circle cx="35" cy="62" r="2.5" fill="#E8A870" opacity="0.6"/>
+        <circle cx="52" cy="63" r="2" fill="#E8A870" opacity="0.6"/>
+      </svg>` },
+
+      { word:'gấu', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F5F0E8"/>
+        <!-- ears -->
+        <circle cx="24" cy="22" r="10" fill="#8B6030"/><circle cx="24" cy="22" r="6" fill="#C49060"/>
+        <circle cx="56" cy="22" r="10" fill="#8B6030"/><circle cx="56" cy="22" r="6" fill="#C49060"/>
+        <!-- body -->
+        <ellipse cx="40" cy="58" rx="20" ry="16" fill="#8B6030"/>
+        <!-- belly -->
+        <ellipse cx="40" cy="56" rx="13" ry="11" fill="#C49060"/>
+        <!-- head -->
+        <circle cx="40" cy="36" r="20" fill="#8B6030"/>
+        <!-- snout -->
+        <ellipse cx="40" cy="45" rx="10" ry="7" fill="#C49060"/>
+        <!-- eyes -->
+        <circle cx="32" cy="32" r="4" fill="white"/><circle cx="32" cy="32" r="2.5" fill="#1A0800"/>
+        <circle cx="48" cy="32" r="4" fill="white"/><circle cx="48" cy="32" r="2.5" fill="#1A0800"/>
+        <circle cx="33" cy="31" r="1" fill="white" opacity="0.6"/>
+        <circle cx="49" cy="31" r="1" fill="white" opacity="0.6"/>
+        <!-- nose -->
+        <ellipse cx="40" cy="42" rx="4.5" ry="3" fill="#1A0800"/>
+        <!-- smile -->
+        <path d="M35 47 Q40 51 45 47" stroke="#1A0800" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>` },
+    ]
+  },
+
+  food: {
+    label: '🍎 Thức ăn', icon: '🍎',
+    pairs: [
+      { word:'cà rốt', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- leaves -->
+        <path d="M40 12 Q32 6 28 14 Q34 16 40 20" fill="#4CAF50"/>
+        <path d="M40 12 Q48 6 52 14 Q46 16 40 20" fill="#66BB6A"/>
+        <path d="M40 14 Q40 8 40 6" stroke="#388E3C" stroke-width="1.5" fill="none"/>
+        <!-- carrot body -->
+        <path d="M28 22 Q22 50 40 72 Q58 50 52 22 Z" fill="#FF7043"/>
+        <!-- stripes -->
+        <path d="M29 30 Q40 27 51 30" stroke="#FF5722" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M27 40 Q40 36 53 40" stroke="#FF5722" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <path d="M28 50 Q40 46 52 50" stroke="#FF5722" stroke-width="1.5" fill="none" opacity="0.6"/>
+        <!-- shine -->
+        <path d="M33 25 Q31 38 33 46" stroke="white" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'táo', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF5F5"/>
+        <!-- stem -->
+        <path d="M40 14 Q44 8 48 10" stroke="#5D4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- leaf -->
+        <path d="M42 12 Q52 8 50 18 Q44 16 42 12" fill="#4CAF50"/>
+        <!-- apple body -->
+        <path d="M18 38 Q16 22 30 18 Q36 16 40 20 Q44 16 50 18 Q64 22 62 38 Q66 58 50 68 Q44 72 40 70 Q36 72 30 68 Q14 58 18 38Z" fill="#EF5350"/>
+        <!-- shine -->
+        <path d="M26 28 Q24 36 26 44" stroke="white" stroke-width="3" fill="none" opacity="0.4" stroke-linecap="round"/>
+        <ellipse cx="30" cy="26" rx="5" ry="3" fill="white" opacity="0.3" transform="rotate(-20 30 26)"/>
+        <!-- indent top -->
+        <path d="M36 20 Q40 24 44 20" stroke="#C62828" stroke-width="1" fill="none"/>
+      </svg>` },
+
+      { word:'chuối', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFFFF0"/>
+        <!-- stem -->
+        <path d="M38 12 Q40 8 44 10" stroke="#5D4037" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- banana bunch -->
+        <path d="M20 30 Q16 20 24 16 Q50 10 60 28 Q64 38 56 44 Q44 50 28 46 Q16 42 20 30Z" fill="#FDD835"/>
+        <!-- banana highlight -->
+        <path d="M26 22 Q44 16 56 28" stroke="#FFF176" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round"/>
+        <!-- bottom curve -->
+        <path d="M22 34 Q36 52 54 40" stroke="#F9A825" stroke-width="2" fill="none" opacity="0.5"/>
+        <!-- second banana -->
+        <path d="M22 46 Q18 36 26 30 Q40 24 52 38 Q58 48 50 54 Q36 60 22 52 Z" fill="#FDD835" opacity="0.7"/>
+        <!-- ridges -->
+        <path d="M28 34 Q40 28 52 36" stroke="#F9A825" stroke-width="1.5" fill="none" opacity="0.4"/>
+      </svg>` },
+
+      { word:'cam', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- orange -->
+        <circle cx="40" cy="42" r="28" fill="#FF9800"/>
+        <!-- texture dots -->
+        <circle cx="30" cy="34" r="2" fill="#F57C00" opacity="0.4"/>
+        <circle cx="50" cy="32" r="1.5" fill="#F57C00" opacity="0.4"/>
+        <circle cx="56" cy="46" r="2" fill="#F57C00" opacity="0.4"/>
+        <circle cx="28" cy="52" r="1.5" fill="#F57C00" opacity="0.4"/>
+        <circle cx="44" cy="60" r="2" fill="#F57C00" opacity="0.4"/>
+        <!-- shine -->
+        <ellipse cx="30" cy="30" rx="8" ry="5" fill="white" opacity="0.25" transform="rotate(-30 30 30)"/>
+        <!-- stem -->
+        <path d="M40 14 Q42 8 46 10" stroke="#5D4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- leaf -->
+        <path d="M42 12 Q54 6 50 18 Q44 16 42 12" fill="#4CAF50"/>
+        <!-- slice line -->
+        <circle cx="40" cy="42" r="28" fill="none" stroke="#F57C00" stroke-width="1" opacity="0.3"/>
+      </svg>` },
+
+      { word:'dâu', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF0F5"/>
+        <!-- leaves -->
+        <path d="M40 16 Q30 10 26 18 Q34 20 40 26" fill="#4CAF50"/>
+        <path d="M40 16 Q50 10 54 18 Q46 20 40 26" fill="#66BB6A"/>
+        <path d="M40 16 Q36 10 38 20" fill="#4CAF50"/>
+        <path d="M40 16 Q44 10 42 20" fill="#66BB6A"/>
+        <!-- strawberry -->
+        <path d="M18 34 Q16 24 28 20 Q36 18 40 24 Q44 18 52 20 Q64 24 62 34 Q62 56 40 72 Q18 56 18 34Z" fill="#EF5350"/>
+        <!-- seeds -->
+        <ellipse cx="32" cy="36" rx="1.5" ry="2" fill="#FFF0F0" transform="rotate(-15 32 36)"/>
+        <ellipse cx="40" cy="32" rx="1.5" ry="2" fill="#FFF0F0"/>
+        <ellipse cx="48" cy="36" rx="1.5" ry="2" fill="#FFF0F0" transform="rotate(15 48 36)"/>
+        <ellipse cx="30" cy="48" rx="1.5" ry="2" fill="#FFF0F0" transform="rotate(-10 30 48)"/>
+        <ellipse cx="40" cy="50" rx="1.5" ry="2" fill="#FFF0F0"/>
+        <ellipse cx="50" cy="48" rx="1.5" ry="2" fill="#FFF0F0" transform="rotate(10 50 48)"/>
+        <ellipse cx="34" cy="62" rx="1.5" ry="2" fill="#FFF0F0"/>
+        <ellipse cx="46" cy="62" rx="1.5" ry="2" fill="#FFF0F0"/>
+        <!-- shine -->
+        <path d="M26 30 Q24 44 26 52" stroke="white" stroke-width="2.5" fill="none" opacity="0.3" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'nho', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F5F0FF"/>
+        <!-- stem -->
+        <path d="M40 10 Q44 6 46 12" stroke="#5D4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- leaf -->
+        <path d="M40 14 Q28 8 26 20 Q34 20 40 14" fill="#66BB6A"/>
+        <!-- grape cluster -->
+        <circle cx="30" cy="28" r="9" fill="#9C27B0"/>
+        <circle cx="50" cy="28" r="9" fill="#9C27B0"/>
+        <circle cx="40" cy="24" r="9" fill="#9C27B0"/>
+        <circle cx="22" cy="42" r="9" fill="#9C27B0"/>
+        <circle cx="40" cy="38" r="9" fill="#9C27B0"/>
+        <circle cx="58" cy="42" r="9" fill="#9C27B0"/>
+        <circle cx="30" cy="56" r="9" fill="#9C27B0"/>
+        <circle cx="50" cy="56" r="9" fill="#9C27B0"/>
+        <circle cx="40" cy="68" r="8" fill="#9C27B0"/>
+        <!-- highlights -->
+        <circle cx="27" cy="25" r="3" fill="white" opacity="0.3"/>
+        <circle cx="47" cy="25" r="3" fill="white" opacity="0.3"/>
+        <circle cx="37" cy="21" r="3" fill="white" opacity="0.3"/>
+      </svg>` },
+
+      { word:'dưa hấu', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0FFF4"/>
+        <!-- outer rind -->
+        <path d="M12 48 Q10 24 40 16 Q70 24 68 48 Q64 70 40 72 Q16 70 12 48Z" fill="#4CAF50"/>
+        <!-- rind stripes -->
+        <path d="M14 42 Q22 20 40 16" stroke="#2E7D32" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M26 68 Q16 56 12 44" stroke="#2E7D32" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M66 44 Q62 20 50 17" stroke="#2E7D32" stroke-width="2" fill="none" opacity="0.4"/>
+        <path d="M54 68 Q64 56 68 44" stroke="#2E7D32" stroke-width="2" fill="none" opacity="0.4"/>
+        <!-- flesh -->
+        <path d="M18 50 Q17 30 40 22 Q63 30 62 50 Q58 68 40 68 Q22 68 18 50Z" fill="#EF5350"/>
+        <!-- seeds -->
+        <ellipse cx="30" cy="44" rx="2.5" ry="4" fill="#1A1A1A" transform="rotate(-20 30 44)"/>
+        <ellipse cx="40" cy="38" rx="2.5" ry="4" fill="#1A1A1A"/>
+        <ellipse cx="50" cy="44" rx="2.5" ry="4" fill="#1A1A1A" transform="rotate(20 50 44)"/>
+        <ellipse cx="34" cy="56" rx="2.5" ry="4" fill="#1A1A1A" transform="rotate(-10 34 56)"/>
+        <ellipse cx="46" cy="56" rx="2.5" ry="4" fill="#1A1A1A" transform="rotate(10 46 56)"/>
+        <!-- shine -->
+        <ellipse cx="28" cy="34" rx="6" ry="4" fill="white" opacity="0.2" transform="rotate(-20 28 34)"/>
+      </svg>` },
+
+      { word:'xoài', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFFFF0"/>
+        <!-- stem -->
+        <path d="M42 14 Q46 8 50 12" stroke="#5D4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- leaf -->
+        <path d="M44 12 Q58 6 54 20 Q48 18 44 12" fill="#4CAF50"/>
+        <!-- mango -->
+        <path d="M20 38 Q16 18 36 14 Q54 12 62 30 Q68 48 58 62 Q48 74 36 70 Q18 62 20 38Z" fill="#FFA000"/>
+        <!-- blush -->
+        <path d="M50 22 Q64 36 60 54" stroke="#EF6C00" stroke-width="8" fill="none" opacity="0.3" stroke-linecap="round"/>
+        <!-- shine -->
+        <ellipse cx="30" cy="28" rx="8" ry="5" fill="white" opacity="0.25" transform="rotate(-25 30 28)"/>
+      </svg>` },
+
+      { word:'bơ', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F5FFF0"/>
+        <!-- stem -->
+        <path d="M40 10 Q42 6 46 8" stroke="#5D4037" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- avocado outer -->
+        <path d="M22 44 Q20 24 40 14 Q60 24 58 44 Q58 66 40 72 Q22 66 22 44Z" fill="#558B2F"/>
+        <!-- avocado inner flesh -->
+        <path d="M28 46 Q27 30 40 22 Q53 30 52 46 Q52 62 40 66 Q28 62 28 46Z" fill="#AED581"/>
+        <!-- seed -->
+        <ellipse cx="40" cy="48" rx="12" ry="14" fill="#8D6E63"/>
+        <ellipse cx="38" cy="46" rx="5" ry="6" fill="#A1887F" opacity="0.4"/>
+        <!-- shine -->
+        <ellipse cx="32" cy="32" rx="5" ry="3" fill="white" opacity="0.25" transform="rotate(-20 32 32)"/>
+      </svg>` },
+
+      { word:'bắp', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFFFF0"/>
+        <!-- husk leaves -->
+        <path d="M32 16 Q20 28 22 48 Q26 44 30 32Z" fill="#66BB6A"/>
+        <path d="M48 16 Q60 28 58 48 Q54 44 50 32Z" fill="#4CAF50"/>
+        <path d="M38 14 Q30 30 32 52 Q36 48 38 32Z" fill="#81C784"/>
+        <path d="M42 14 Q50 30 48 52 Q44 48 42 32Z" fill="#66BB6A"/>
+        <!-- corn body -->
+        <rect x="30" y="28" width="20" height="36" rx="10" fill="#FDD835"/>
+        <!-- kernels grid -->
+        <circle cx="35" cy="34" r="2" fill="#F9A825"/>
+        <circle cx="40" cy="34" r="2" fill="#F9A825"/>
+        <circle cx="45" cy="34" r="2" fill="#F9A825"/>
+        <circle cx="35" cy="40" r="2" fill="#F9A825"/>
+        <circle cx="40" cy="40" r="2" fill="#F9A825"/>
+        <circle cx="45" cy="40" r="2" fill="#F9A825"/>
+        <circle cx="35" cy="46" r="2" fill="#F9A825"/>
+        <circle cx="40" cy="46" r="2" fill="#F9A825"/>
+        <circle cx="45" cy="46" r="2" fill="#F9A825"/>
+        <circle cx="35" cy="52" r="2" fill="#F9A825"/>
+        <circle cx="40" cy="52" r="2" fill="#F9A825"/>
+        <circle cx="45" cy="52" r="2" fill="#F9A825"/>
+        <!-- silk -->
+        <path d="M36 28 Q34 20 32 16" stroke="#FFF9C4" stroke-width="1" fill="none"/>
+        <path d="M40 28 Q40 18 40 14" stroke="#FFF9C4" stroke-width="1" fill="none"/>
+        <path d="M44 28 Q46 20 48 16" stroke="#FFF9C4" stroke-width="1" fill="none"/>
+      </svg>` },
+    ]
+  },
+
+  things: {
+    label: '🏠 Đồ vật', icon: '🏠',
+    pairs: [
+      { word:'sách', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- book shadow -->
+        <rect x="18" y="20" width="46" height="50" rx="4" fill="#E0E0E0"/>
+        <!-- book cover -->
+        <rect x="16" y="18" width="46" height="50" rx="4" fill="#E91E8C"/>
+        <!-- spine -->
+        <rect x="16" y="18" width="8" height="50" rx="3" fill="#C2187A"/>
+        <!-- pages -->
+        <rect x="26" y="20" width="34" height="46" rx="2" fill="#FFFDE7"/>
+        <!-- page lines -->
+        <line x1="30" y1="30" x2="56" y2="30" stroke="#EEE" stroke-width="1.5"/>
+        <line x1="30" y1="36" x2="56" y2="36" stroke="#EEE" stroke-width="1.5"/>
+        <line x1="30" y1="42" x2="56" y2="42" stroke="#EEE" stroke-width="1.5"/>
+        <line x1="30" y1="48" x2="48" y2="48" stroke="#EEE" stroke-width="1.5"/>
+        <!-- bookmark -->
+        <polygon points="52,20 58,20 58,34 55,30 52,34" fill="#FDD835"/>
+      </svg>` },
+
+      { word:'bút', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0F8FF"/>
+        <!-- pencil body -->
+        <rect x="34" y="10" width="12" height="52" rx="3" fill="#FDD835" transform="rotate(-15 34 10)"/>
+        <!-- eraser -->
+        <rect x="36" y="8" width="12" height="10" rx="2" fill="#FF8A80" transform="rotate(-15 36 8)"/>
+        <!-- eraser band -->
+        <rect x="36" y="17" width="12" height="3" fill="#CFD8DC" transform="rotate(-15 36 17)"/>
+        <!-- tip -->
+        <path d="M30 56 L34 66 L44 62" fill="#F5DEB3" transform="rotate(-15 34 56)"/>
+        <!-- pencil tip point -->
+        <path d="M30 60 L32 68 L37 65" fill="#1A1A1A" transform="rotate(-15 32 62)"/>
+        <!-- shine -->
+        <line x1="36" y1="20" x2="32" y2="54" stroke="white" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'ghế', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F5F5F5"/>
+        <!-- back legs -->
+        <rect x="18" y="50" width="6" height="24" rx="3" fill="#795548"/>
+        <rect x="56" y="50" width="6" height="24" rx="3" fill="#795548"/>
+        <!-- front legs -->
+        <rect x="22" y="52" width="6" height="22" rx="3" fill="#795548"/>
+        <rect x="52" y="52" width="6" height="22" rx="3" fill="#795548"/>
+        <!-- seat -->
+        <rect x="16" y="42" width="48" height="12" rx="6" fill="#E91E8C"/>
+        <!-- seat cushion -->
+        <rect x="18" y="42" width="44" height="8" rx="4" fill="#F48FB1"/>
+        <!-- back -->
+        <rect x="16" y="18" width="48" height="28" rx="6" fill="#E91E8C"/>
+        <!-- back cushion -->
+        <rect x="18" y="20" width="44" height="22" rx="4" fill="#F48FB1"/>
+        <!-- button -->
+        <circle cx="40" cy="31" r="3" fill="#E91E8C"/>
+      </svg>` },
+
+      { word:'đồng hồ', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F5F5F5"/>
+        <!-- watch band top -->
+        <rect x="30" y="8" width="20" height="16" rx="4" fill="#78909C"/>
+        <!-- watch band bottom -->
+        <rect x="30" y="56" width="20" height="16" rx="4" fill="#78909C"/>
+        <!-- watch case -->
+        <circle cx="40" cy="40" r="24" fill="#607D8B"/>
+        <circle cx="40" cy="40" r="21" fill="#ECEFF1"/>
+        <!-- clock face -->
+        <circle cx="40" cy="40" r="18" fill="white"/>
+        <!-- hour marks -->
+        <line x1="40" y1="24" x2="40" y2="28" stroke="#333" stroke-width="2"/>
+        <line x1="40" y1="52" x2="40" y2="56" stroke="#333" stroke-width="2"/>
+        <line x1="24" y1="40" x2="28" y2="40" stroke="#333" stroke-width="2"/>
+        <line x1="52" y1="40" x2="56" y2="40" stroke="#333" stroke-width="2"/>
+        <!-- hands -->
+        <line x1="40" y1="40" x2="40" y2="28" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="40" y1="40" x2="50" y2="40" stroke="#E91E8C" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="40" cy="40" r="2.5" fill="#333"/>
+      </svg>` },
+
+      { word:'bóng', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- ball -->
+        <circle cx="40" cy="40" r="28" fill="#E91E8C"/>
+        <!-- panels -->
+        <path d="M40 12 Q54 20 54 36 Q40 42 26 36 Q26 20 40 12Z" fill="#C2187A" opacity="0.5"/>
+        <path d="M54 36 Q66 46 60 62 Q46 64 40 58 Q40 44 54 36Z" fill="#C2187A" opacity="0.5"/>
+        <path d="M40 58 Q26 64 20 50 Q14 36 26 36 Q40 44 40 58Z" fill="#C2187A" opacity="0.5"/>
+        <!-- panel lines -->
+        <path d="M40 12 Q54 20 54 36 Q40 42 26 36 Q26 20 40 12Z" fill="none" stroke="#AD1457" stroke-width="1.5"/>
+        <path d="M54 36 Q66 46 60 62 Q46 64 40 58" fill="none" stroke="#AD1457" stroke-width="1.5"/>
+        <path d="M40 58 Q26 64 20 50 Q14 36 26 36" fill="none" stroke="#AD1457" stroke-width="1.5"/>
+        <!-- shine -->
+        <ellipse cx="30" cy="26" rx="8" ry="5" fill="white" opacity="0.3" transform="rotate(-30 30 26)"/>
+      </svg>` },
+
+      { word:'mũ', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F5F0FF"/>
+        <!-- brim -->
+        <ellipse cx="40" cy="52" rx="32" ry="10" fill="#7B1FA2"/>
+        <!-- crown -->
+        <path d="M14 52 Q12 30 40 20 Q68 30 66 52Z" fill="#9C27B0"/>
+        <!-- band -->
+        <path d="M14 52 Q40 44 66 52" stroke="#6A1B9A" stroke-width="4" fill="none"/>
+        <!-- star decoration -->
+        <path d="M40 32 L42 38 L48 38 L43 42 L45 48 L40 44 L35 48 L37 42 L32 38 L38 38Z" fill="#FDD835"/>
+      </svg>` },
+
+      { word:'kính', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0F8FF"/>
+        <!-- left arm -->
+        <line x1="10" y1="36" x2="22" y2="40" stroke="#1976D2" stroke-width="3" stroke-linecap="round"/>
+        <!-- right arm -->
+        <line x1="70" y1="36" x2="58" y2="40" stroke="#1976D2" stroke-width="3" stroke-linecap="round"/>
+        <!-- bridge -->
+        <path d="M34 40 Q40 36 46 40" stroke="#1976D2" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- left lens -->
+        <rect x="14" y="30" width="22" height="20" rx="8" fill="#B3E5FC" opacity="0.7"/>
+        <rect x="14" y="30" width="22" height="20" rx="8" fill="none" stroke="#1976D2" stroke-width="3"/>
+        <!-- right lens -->
+        <rect x="44" y="30" width="22" height="20" rx="8" fill="#B3E5FC" opacity="0.7"/>
+        <rect x="44" y="30" width="22" height="20" rx="8" fill="none" stroke="#1976D2" stroke-width="3"/>
+        <!-- reflections -->
+        <line x1="19" y1="34" x2="22" y2="38" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <line x1="49" y1="34" x2="52" y2="38" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      </svg>` },
+
+      { word:'giày', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF8F0"/>
+        <!-- sole -->
+        <path d="M10 60 Q10 68 20 68 L62 68 Q72 68 72 62 L72 58 Q60 56 40 56 Q20 54 10 56 Z" fill="#37474F"/>
+        <!-- upper -->
+        <path d="M14 58 Q12 42 22 34 L52 28 Q64 28 68 36 L70 58 Z" fill="#E91E8C"/>
+        <!-- toe cap -->
+        <path d="M14 58 Q12 44 22 36 L30 34 Q16 46 16 58Z" fill="#C2187A"/>
+        <!-- laces -->
+        <line x1="30" y1="42" x2="56" y2="38" stroke="white" stroke-width="2"/>
+        <line x1="32" y1="48" x2="58" y2="44" stroke="white" stroke-width="2"/>
+        <!-- tongue -->
+        <path d="M30 34 Q28 46 30 56" stroke="#F48FB1" stroke-width="8" fill="none" stroke-linecap="round"/>
+      </svg>` },
+
+      { word:'đèn', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFFFF0"/>
+        <!-- glow -->
+        <circle cx="40" cy="32" r="22" fill="#FFF9C4" opacity="0.5"/>
+        <!-- bulb glass -->
+        <path d="M26 36 Q24 20 40 16 Q56 20 54 36 Q52 46 46 50 L34 50 Q28 46 26 36Z" fill="#FFF9C4"/>
+        <path d="M26 36 Q24 20 40 16 Q56 20 54 36 Q52 46 46 50 L34 50 Q28 46 26 36Z" fill="none" stroke="#FDD835" stroke-width="2"/>
+        <!-- filament -->
+        <path d="M36 46 Q36 40 34 36 Q38 32 40 36 Q42 32 46 36 Q44 40 44 46" stroke="#FFA000" stroke-width="2" fill="none"/>
+        <!-- base rings -->
+        <rect x="32" y="50" width="16" height="5" rx="2" fill="#9E9E9E"/>
+        <rect x="33" y="55" width="14" height="4" rx="2" fill="#757575"/>
+        <rect x="34" y="59" width="12" height="4" rx="2" fill="#616161"/>
+        <!-- screw -->
+        <rect x="35" y="63" width="10" height="8" rx="2" fill="#9E9E9E"/>
+        <line x1="35" y1="65" x2="45" y2="65" stroke="#757575" stroke-width="1"/>
+        <line x1="35" y1="68" x2="45" y2="68" stroke="#757575" stroke-width="1"/>
+        <!-- rays -->
+        <line x1="40" y1="8" x2="40" y2="12" stroke="#FDD835" stroke-width="2"/>
+        <line x1="54" y1="14" x2="51" y2="17" stroke="#FDD835" stroke-width="2"/>
+        <line x1="26" y1="14" x2="29" y2="17" stroke="#FDD835" stroke-width="2"/>
+      </svg>` },
+
+      { word:'túi', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF0F8"/>
+        <!-- handle shadow -->
+        <path d="M26 30 Q26 14 40 14 Q54 14 54 30" stroke="#C2187A" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <!-- bag body -->
+        <rect x="14" y="28" width="52" height="42" rx="8" fill="#E91E8C"/>
+        <!-- pocket -->
+        <rect x="22" y="38" width="36" height="22" rx="6" fill="#C2187A"/>
+        <!-- zipper -->
+        <line x1="22" y1="38" x2="58" y2="38" stroke="#FDD835" stroke-width="2"/>
+        <circle cx="40" cy="38" r="3" fill="#FDD835"/>
+        <!-- handle -->
+        <path d="M26 30 Q26 14 40 14 Q54 14 54 30" stroke="#AD1457" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>` },
+    ]
+  },
+
+  nature: {
+    label: '🌿 Thiên nhiên', icon: '🌿',
+    pairs: [
+      { word:'hoa', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFF0F8"/>
+        <!-- stem -->
+        <path d="M40 72 Q38 58 40 46" stroke="#4CAF50" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- leaf -->
+        <path d="M40 58 Q30 52 28 58 Q34 62 40 58" fill="#66BB6A"/>
+        <!-- petals -->
+        <ellipse cx="40" cy="26" rx="8" ry="14" fill="#F48FB1"/>
+        <ellipse cx="40" cy="26" rx="8" ry="14" fill="#F48FB1" transform="rotate(45 40 36)"/>
+        <ellipse cx="40" cy="26" rx="8" ry="14" fill="#F48FB1" transform="rotate(90 40 36)"/>
+        <ellipse cx="40" cy="26" rx="8" ry="14" fill="#F48FB1" transform="rotate(135 40 36)"/>
+        <!-- center -->
+        <circle cx="40" cy="36" r="10" fill="#FDD835"/>
+        <circle cx="40" cy="36" r="6" fill="#F9A825"/>
+        <circle cx="37" cy="34" r="1.5" fill="#E65100" opacity="0.6"/>
+        <circle cx="43" cy="34" r="1.5" fill="#E65100" opacity="0.6"/>
+        <circle cx="40" cy="39" r="1.5" fill="#E65100" opacity="0.6"/>
+      </svg>` },
+
+      { word:'cây', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#F0FFF4"/>
+        <!-- trunk -->
+        <rect x="34" y="52" width="12" height="22" rx="4" fill="#8D6E63"/>
+        <!-- roots -->
+        <path d="M34 72 Q28 70 24 74" stroke="#8D6E63" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M46 72 Q52 70 56 74" stroke="#8D6E63" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- canopy layers -->
+        <ellipse cx="40" cy="46" rx="28" ry="16" fill="#388E3C"/>
+        <ellipse cx="40" cy="36" rx="24" ry="16" fill="#43A047"/>
+        <ellipse cx="40" cy="26" rx="18" ry="14" fill="#4CAF50"/>
+        <ellipse cx="40" cy="18" rx="12" ry="10" fill="#66BB6A"/>
+        <!-- highlights -->
+        <ellipse cx="32" cy="24" rx="6" ry="4" fill="#81C784" opacity="0.5"/>
+        <ellipse cx="34" cy="34" rx="8" ry="4" fill="#81C784" opacity="0.4"/>
+      </svg>` },
+
+      { word:'núi', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#E8F4FD"/>
+        <!-- sky -->
+        <rect width="80" height="80" rx="12" fill="#E3F2FD"/>
+        <!-- back mountain -->
+        <polygon points="50,16 76,72 24,72" fill="#78909C"/>
+        <!-- snow cap back -->
+        <polygon points="50,16 58,36 42,36" fill="white"/>
+        <!-- front mountain -->
+        <polygon points="26,24 64,72 -4,72" fill="#546E7A"/>
+        <!-- snow cap front -->
+        <polygon points="26,24 36,46 16,46" fill="white"/>
+        <path d="M16 46 Q26 40 36 46" fill="white" opacity="0.5"/>
+        <!-- cloud -->
+        <circle cx="60" cy="22" r="7" fill="white"/>
+        <circle cx="68" cy="22" r="6" fill="white"/>
+        <circle cx="64" cy="18" r="7" fill="white"/>
+      </svg>` },
+
+      { word:'biển', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#E3F2FD"/>
+        <!-- sky -->
+        <rect width="80" height="40" rx="0" fill="#BBDEFB"/>
+        <!-- sun -->
+        <circle cx="62" cy="18" r="10" fill="#FDD835"/>
+        <!-- sun rays -->
+        <line x1="62" y1="4" x2="62" y2="8" stroke="#FDD835" stroke-width="2"/>
+        <line x1="72" y1="8" x2="70" y2="11" stroke="#FDD835" stroke-width="2"/>
+        <line x1="76" y1="18" x2="72" y2="18" stroke="#FDD835" stroke-width="2"/>
+        <!-- sea waves -->
+        <rect x="0" y="38" width="80" height="42" rx="0" fill="#1E88E5"/>
+        <path d="M0 42 Q10 36 20 42 Q30 48 40 42 Q50 36 60 42 Q70 48 80 42" stroke="#42A5F5" stroke-width="3" fill="none"/>
+        <path d="M0 52 Q10 46 20 52 Q30 58 40 52 Q50 46 60 52 Q70 58 80 52" stroke="#1565C0" stroke-width="2" fill="none" opacity="0.5"/>
+        <path d="M0 62 Q10 56 20 62 Q30 68 40 62 Q50 56 60 62 Q70 68 80 62" stroke="#0D47A1" stroke-width="2" fill="none" opacity="0.3"/>
+        <!-- boat -->
+        <path d="M28 40 L52 40 L48 50 L32 50Z" fill="white"/>
+        <line x1="40" y1="28" x2="40" y2="40" stroke="#795548" stroke-width="2"/>
+        <polygon points="40,28 40,38 52,36" fill="#EF5350"/>
+      </svg>` },
+
+      { word:'mặt trời', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#FFFDE7"/>
+        <!-- rays -->
+        <line x1="40" y1="8" x2="40" y2="16" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="40" y1="64" x2="40" y2="72" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="8" y1="40" x2="16" y2="40" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="64" y1="40" x2="72" y2="40" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="17" y1="17" x2="23" y2="23" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="57" y1="57" x2="63" y2="63" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="63" y1="17" x2="57" y2="23" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <line x1="23" y1="57" x2="17" y2="63" stroke="#FFA000" stroke-width="3" stroke-linecap="round"/>
+        <!-- sun body -->
+        <circle cx="40" cy="40" r="20" fill="#FDD835"/>
+        <circle cx="40" cy="40" r="17" fill="#FFEE58"/>
+        <!-- face -->
+        <circle cx="34" cy="36" r="3" fill="#F9A825"/>
+        <circle cx="46" cy="36" r="3" fill="#F9A825"/>
+        <circle cx="34" cy="36" r="1.5" fill="#E65100"/>
+        <circle cx="46" cy="36" r="1.5" fill="#E65100"/>
+        <path d="M32 45 Q40 51 48 45" stroke="#F9A825" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- shine -->
+        <ellipse cx="32" cy="32" rx="5" ry="3" fill="white" opacity="0.3" transform="rotate(-30 32 32)"/>
+      </svg>` },
+
+      { word:'trăng', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#1A237E"/>
+        <!-- stars bg -->
+        <circle cx="14" cy="14" r="2" fill="white" opacity="0.8"/>
+        <circle cx="66" cy="20" r="1.5" fill="white" opacity="0.7"/>
+        <circle cx="72" cy="52" r="2" fill="white" opacity="0.9"/>
+        <circle cx="10" cy="58" r="1.5" fill="white" opacity="0.6"/>
+        <circle cx="58" cy="68" r="2" fill="white" opacity="0.8"/>
+        <circle cx="20" cy="72" r="1" fill="white" opacity="0.5"/>
+        <!-- moon -->
+        <circle cx="42" cy="40" r="22" fill="#FFF9C4"/>
+        <!-- crescent shadow -->
+        <circle cx="52" cy="36" r="20" fill="#1A237E"/>
+        <!-- craters -->
+        <circle cx="30" cy="36" r="3" fill="#FFF176" stroke="#F9A825" stroke-width="1"/>
+        <circle cx="36" cy="50" r="2" fill="#FFF176" stroke="#F9A825" stroke-width="1"/>
+        <circle cx="24" cy="48" r="1.5" fill="#FFF176" stroke="#F9A825" stroke-width="0.5"/>
+      </svg>` },
+
+      { word:'mưa', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#E8F4FD"/>
+        <!-- cloud -->
+        <circle cx="28" cy="30" r="14" fill="#90A4AE"/>
+        <circle cx="42" cy="26" r="16" fill="#90A4AE"/>
+        <circle cx="56" cy="30" r="12" fill="#90A4AE"/>
+        <rect x="14" y="30" width="54" height="14" rx="0" fill="#90A4AE"/>
+        <!-- raindrops -->
+        <ellipse cx="24" cy="56" rx="3" ry="6" fill="#42A5F5"/>
+        <ellipse cx="34" cy="62" rx="3" ry="6" fill="#42A5F5"/>
+        <ellipse cx="44" cy="56" rx="3" ry="6" fill="#1E88E5"/>
+        <ellipse cx="54" cy="62" rx="3" ry="6" fill="#42A5F5"/>
+        <ellipse cx="64" cy="56" rx="3" ry="6" fill="#1E88E5"/>
+        <!-- splashes -->
+        <path d="M22 66 Q24 68 26 66" stroke="#42A5F5" stroke-width="1.5" fill="none"/>
+        <path d="M42 66 Q44 68 46 66" stroke="#1E88E5" stroke-width="1.5" fill="none"/>
+        <path d="M62 66 Q64 68 66 66" stroke="#42A5F5" stroke-width="1.5" fill="none"/>
+      </svg>` },
+
+      { word:'tuyết', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#E3F2FD"/>
+        <!-- snowflake 1 big -->
+        <line x1="40" y1="16" x2="40" y2="64" stroke="white" stroke-width="3"/>
+        <line x1="16" y1="40" x2="64" y2="40" stroke="white" stroke-width="3"/>
+        <line x1="22" y1="22" x2="58" y2="58" stroke="white" stroke-width="3"/>
+        <line x1="58" y1="22" x2="22" y2="58" stroke="white" stroke-width="3"/>
+        <!-- branch details -->
+        <line x1="40" y1="20" x2="34" y2="26" stroke="white" stroke-width="2"/>
+        <line x1="40" y1="20" x2="46" y2="26" stroke="white" stroke-width="2"/>
+        <line x1="40" y1="60" x2="34" y2="54" stroke="white" stroke-width="2"/>
+        <line x1="40" y1="60" x2="46" y2="54" stroke="white" stroke-width="2"/>
+        <line x1="20" y1="40" x2="26" y2="34" stroke="white" stroke-width="2"/>
+        <line x1="20" y1="40" x2="26" y2="46" stroke="white" stroke-width="2"/>
+        <line x1="60" y1="40" x2="54" y2="34" stroke="white" stroke-width="2"/>
+        <line x1="60" y1="40" x2="54" y2="46" stroke="white" stroke-width="2"/>
+        <circle cx="40" cy="40" r="4" fill="#BBDEFB"/>
+        <!-- small snowflakes -->
+        <circle cx="14" cy="18" r="3" fill="white" opacity="0.7"/>
+        <circle cx="66" cy="14" r="2" fill="white" opacity="0.6"/>
+        <circle cx="70" cy="60" r="3" fill="white" opacity="0.7"/>
+        <circle cx="12" cy="64" r="2" fill="white" opacity="0.6"/>
+      </svg>` },
+
+      { word:'rừng', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#E8F5E9"/>
+        <!-- background trees -->
+        <polygon points="62,56 70,56 66,38" fill="#2E7D32"/>
+        <polygon points="14,56 22,56 18,38" fill="#2E7D32"/>
+        <!-- mid trees -->
+        <polygon points="52,58 64,58 58,34" fill="#388E3C"/>
+        <polygon points="16,58 28,58 22,34" fill="#388E3C"/>
+        <rect x="21" y="56" width="4" height="10" rx="1" fill="#5D4037"/>
+        <rect x="57" y="56" width="4" height="10" rx="1" fill="#5D4037"/>
+        <!-- front trees -->
+        <polygon points="26,68 44,68 35,36" fill="#43A047"/>
+        <polygon points="36,68 54,68 45,36" fill="#4CAF50"/>
+        <polygon points="30,60 48,60 39,42" fill="#66BB6A"/>
+        <rect x="34" y="66" width="5" height="8" rx="1" fill="#5D4037"/>
+        <rect x="44" y="66" width="5" height="8" rx="1" fill="#5D4037"/>
+        <!-- moon -->
+        <circle cx="60" cy="16" r="8" fill="#FFF9C4"/>
+        <!-- stars -->
+        <circle cx="18" cy="12" r="1.5" fill="white"/>
+        <circle cx="30" cy="8" r="1" fill="white"/>
+        <circle cx="46" cy="12" r="1.5" fill="white"/>
+      </svg>` },
+
+      { word:'cầu vồng', svg:`<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="12" fill="#E8F4FD"/>
+        <!-- clouds -->
+        <circle cx="10" cy="58" r="10" fill="white"/>
+        <circle cx="20" cy="54" r="12" fill="white"/>
+        <circle cx="60" cy="58" r="10" fill="white"/>
+        <circle cx="70" cy="54" r="12" fill="white"/>
+        <!-- rainbow arcs -->
+        <path d="M8 62 Q40 10 72 62" stroke="#EF5350" stroke-width="5" fill="none"/>
+        <path d="M10 62 Q40 14 70 62" stroke="#FF9800" stroke-width="5" fill="none"/>
+        <path d="M12 62 Q40 18 68 62" stroke="#FDD835" stroke-width="5" fill="none"/>
+        <path d="M14 62 Q40 22 66 62" stroke="#4CAF50" stroke-width="5" fill="none"/>
+        <path d="M16 62 Q40 26 64 62" stroke="#2196F3" stroke-width="5" fill="none"/>
+        <path d="M18 62 Q40 30 62 62" stroke="#9C27B0" stroke-width="5" fill="none"/>
+        <!-- sun -->
+        <circle cx="40" cy="22" r="8" fill="#FDD835"/>
+      </svg>` },
+    ]
+  },
+};
+
+
+let matchState = null;
+
+function renderMatchGame(box, topicKey) {
+  topicKey = topicKey || 'animals';
+  const topic = MATCH_TOPICS[topicKey];
+
+  // Pick 5 random pairs from topic
+  const shuffled = [...topic.pairs].sort(() => Math.random() - 0.5);
+  const pairs = shuffled.slice(0, 5);
+
+  // Left = images, Right = words — each shuffled independently
+  const leftItems  = [...pairs].sort(() => Math.random() - 0.5);
+  const rightItems = [...pairs].sort(() => Math.random() - 0.5);
+
+  matchState = {
+    topicKey,
+    pairs,
+    leftItems,
+    rightItems,
+    selectedLeft: null,   // index in leftItems
+    matched: {},          // leftIdx -> rightIdx
+    lives: 3,
+    errors: 0,
+    correctCount: 0,
+    lines: [],            // {lx, ly, rx, ry} of correct lines
+    dragging: false,
+    dragX: 0, dragY: 0,
+  };
+
+  const topicBtns = Object.entries(MATCH_TOPICS).map(([k, t]) =>
+    `<button class="match-topic-btn ${k===topicKey?'active':''}" onclick="renderMatchGame(document.getElementById('gameBox'),'${k}')">${t.icon} ${t.label.split(' ')[1]}</button>`
+  ).join('');
+
+  box.innerHTML = `
+    <button class="game-close" onclick="closeGame()">✕</button>
+    <div class="game-title">🔗 Nối hình và từ</div>
+    <div style="margin:-2px 0 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:none">${topicBtns}</div>
+    <div class="match-score-row">
+      <span>${topic.icon} ${topic.label}</span>
+      <span class="match-lives" id="matchLives">❤️❤️❤️</span>
+      <span id="matchScore" style="color:#E91E8C">0/${pairs.length}</span>
+    </div>
+    <div class="match-arena" id="matchArena">
+      <div class="match-col" id="matchLeft">
+        ${leftItems.map((p, i) => `
+          <div class="match-node" id="ml${i}" onclick="matchSelectLeft(${i})">
+            <div class="node-svg-wrap">${p.svg}</div>
+            <div class="match-img-overlay"></div>
+          </div>`).join('')}
+      </div>
+      <svg class="match-svg" id="matchSvg"></svg>
+      <div class="match-col" id="matchRight">
+        ${rightItems.map((p, i) => `
+          <div class="match-node" id="mr${i}" onclick="matchSelectRight(${i})">
+            ${p.word}
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="trace-hint-text" id="matchHint">Tap hình rồi tap từ tương ứng để nối nhé! 🎯</div>
+    <div id="matchResult"></div>
+  `;
+
+  // Setup drag line on SVG
+  setupMatchDrag();
+}
+
+function setupMatchDrag() {
+  const arena = document.getElementById('matchArena');
+  const svg   = document.getElementById('matchSvg');
+  if (!arena || !svg) return;
+
+  function onMove(e) {
+    if (!matchState || !matchState.dragging) return;
+    const r = arena.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    matchState.dragX = src.clientX - r.left;
+    matchState.dragY = src.clientY - r.top;
+    renderMatchLines();
+  }
+  function onUp() {
+    if (matchState) matchState.dragging = false;
+    renderMatchLines();
+  }
+  arena.addEventListener('mousemove', onMove);
+  arena.addEventListener('touchmove', onMove, {passive:true});
+  window.addEventListener('mouseup', onUp);
+  window.addEventListener('touchend', onUp);
+}
+
+function getNodeCenter(el, relative) {
+  const er = el.getBoundingClientRect();
+  const ar = relative.getBoundingClientRect();
+  return [
+    er.left - ar.left + er.width / 2,
+    er.top  - ar.top  + er.height / 2,
+  ];
+}
+
+function renderMatchLines() {
+  const svg   = document.getElementById('matchSvg');
+  const arena = document.getElementById('matchArena');
+  if (!svg || !arena || !matchState) return;
+  svg.innerHTML = '';
+
+  // Draw correct lines
+  matchState.lines.forEach(ln => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', ln.lx); line.setAttribute('y1', ln.ly);
+    line.setAttribute('x2', ln.rx); line.setAttribute('y2', ln.ry);
+    line.setAttribute('class', 'match-line-correct');
+    svg.appendChild(line);
+  });
+
+  // Draw drag line
+  if (matchState.dragging && matchState.selectedLeft !== null) {
+    const leftEl = document.getElementById('ml' + matchState.selectedLeft);
+    if (leftEl) {
+      const [lx, ly] = getNodeCenter(leftEl, arena);
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', lx); line.setAttribute('y1', ly);
+      line.setAttribute('x2', matchState.dragX); line.setAttribute('y2', matchState.dragY);
+      line.setAttribute('class', 'match-line-drag');
+      svg.appendChild(line);
+    }
+  }
+}
+
+function matchSelectLeft(idx) {
+  if (!matchState) return;
+  const alreadyMatched = Object.keys(matchState.matched).map(Number).includes(idx);
+  if (alreadyMatched) return;
+
+  // Deselect previous
+  if (matchState.selectedLeft !== null) {
+    const prev = document.getElementById('ml' + matchState.selectedLeft);
+    if (prev) prev.classList.remove('selected');
+  }
+
+  matchState.selectedLeft = idx;
+  matchState.dragging = true;
+  const el = document.getElementById('ml' + idx);
+  if (el) el.classList.add('selected');
+
+  const arena = document.getElementById('matchArena');
+  const [lx, ly] = getNodeCenter(el, arena);
+  matchState.dragX = lx + 40;
+  matchState.dragY = ly;
+  renderMatchLines();
+
+  document.getElementById('matchHint').textContent = 'Bây giờ tap từ bên phải để nối! 👉';
+}
+
+function matchSelectRight(idx) {
+  if (!matchState || matchState.selectedLeft === null) {
+    document.getElementById('matchHint').textContent = 'Hãy chọn hình bên trái trước nhé! 👈';
+    return;
+  }
+
+  // Already matched right node?
+  const alreadyUsedRight = Object.values(matchState.matched).includes(idx);
+  if (alreadyUsedRight) {
+    document.getElementById('matchHint').textContent = 'Từ này đã được nối rồi! Chọn từ khác 😊';
+    return;
+  }
+
+  matchState.dragging = false;
+  const leftIdx  = matchState.selectedLeft;
+  const leftPair  = matchState.leftItems[leftIdx];
+  const rightPair = matchState.rightItems[idx];
+  const isCorrect = leftPair.img === rightPair.img || leftPair.word === rightPair.word;
+
+  const leftEl  = document.getElementById('ml' + leftIdx);
+  const rightEl = document.getElementById('mr' + idx);
+  const arena   = document.getElementById('matchArena');
+
+  if (isCorrect) {
+    // Draw correct line
+    const [lx, ly] = getNodeCenter(leftEl,  arena);
+    const [rx, ry] = getNodeCenter(rightEl, arena);
+    matchState.lines.push({lx, ly, rx, ry});
+    matchState.matched[leftIdx] = idx;
+    matchState.correctCount++;
+
+    leftEl.classList.remove('selected');
+    leftEl.classList.add('correct');
+    rightEl.classList.add('correct');
+    matchState.selectedLeft = null;
+
+    // Update score
+    const scoreEl = document.getElementById('matchScore');
+    if (scoreEl) scoreEl.textContent = matchState.correctCount + '/' + matchState.pairs.length;
+    document.getElementById('matchHint').textContent = '🎉 Đúng rồi! Tiếp tục nhé!';
+
+    renderMatchLines();
+
+    if (matchState.correctCount === matchState.pairs.length) {
+      setTimeout(() => endMatchGame(), 600);
+    }
+  } else {
+    // Wrong
+    matchState.errors++;
+    matchState.lives = Math.max(0, matchState.lives - 1);
+    leftEl.classList.remove('selected');
+    leftEl.classList.add('wrong');
+    rightEl.classList.add('wrong');
+    matchState.selectedLeft = null;
+    renderMatchLines();
+
+    const livesEl = document.getElementById('matchLives');
+    if (livesEl) livesEl.textContent = '❤️'.repeat(matchState.lives) + '🖤'.repeat(3 - matchState.lives);
+    document.getElementById('matchHint').textContent = 'Chưa đúng! Thử lại nhé 😊';
+
+    setTimeout(() => {
+      leftEl.classList.remove('wrong');
+      rightEl.classList.remove('wrong');
+    }, 700);
+
+    if (matchState.lives <= 0) setTimeout(() => endMatchGame(), 800);
+  }
+}
+
+function endMatchGame() {
+  const { correctCount, pairs, errors, topicKey } = matchState;
+  const total = pairs.length;
+  const stars = errors === 0 ? 3 : correctCount === total ? 2 : correctCount >= Math.ceil(total/2) ? 1 : 0;
+  const earned = stars * 5 + correctCount * 2;
+  state.stars += earned;
+  updateUI();
+  if (stars >= 2) confetti();
+
+  const resultEl = document.getElementById('matchResult');
+  if (!resultEl) return;
+  resultEl.innerHTML = `
+    <div class="stars-earned">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+    <div class="reward-text">Nối đúng ${correctCount}/${total} · +${earned}⭐</div>
+    <button class="game-btn" onclick="renderMatchGame(document.getElementById('gameBox'),'${topicKey}')">🔄 Chơi lại</button>
+    <button class="game-btn secondary" style="margin-top:6px" onclick="closeGame()">Đóng</button>
+  `;
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== CONFETTI =====
+function confetti() {
+  const colors = ['#F07D2A','#FFD43B','#4CAF50','#5BB8F5','#9B6ED4','#E74C3C'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = (20 + Math.random() * 60) + 'vw';
+    p.style.top = (20 + Math.random() * 20) + 'vh';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1600);
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById('gameModal').addEventListener('click', function(e) {
+  if (e.target === this) closeGame();
+});
+document.getElementById('feedModal').addEventListener('click', function(e) {
+  if (e.target === this) closeFeedModal();
+});
+
+// Pet hunger decay every 60s
+setInterval(() => {
+  state.pet.food = Math.max(0, state.pet.food - 2);
+  state.pet.happy = Math.max(0, state.pet.happy - 1);
+  updateUI();
+}, 60000);
+setInterval(saveState, 30000);
+// Auto-skip onboarding for returning users
+(function(){
+  if (state.kidName && state.kidName.length > 0) {
+    document.getElementById('onboard').classList.remove('active');
+    document.getElementById('home').classList.add('active');
+    const sEl = document.querySelector('.streak-num');
+    if (sEl) sEl.textContent = '🔥 ' + (state.streak||1);
+    renderShop(); renderCollection('forest'); updateUI();
+    setTimeout(()=>showToast('Chào mừng trở lại, '+state.kidName+'! 🐰'),600);
+  }
+})();
+</script>
+</body>
+</html>
